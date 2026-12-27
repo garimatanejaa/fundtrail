@@ -1,0 +1,9 @@
+# Own golden set. Write each question from the circular text, not from search output.
+# Target: 30 questions, at least 10 with a superseded clause, at least 5 with a past as_of.
+# Clause keys: "1.9.1", "1.9.1#2" (repeated number), "1.9.1~2" (part of a long clause).
+#
+# - question: "How long can the NFO of an open ended scheme stay open?"
+#   as_of: 2026-12-27
+#   correct: [{circular: "<circular number>", clause: "<clause key>"}]
+#   superseded: [{circular: "<older circular number>", clause: "<clause key>"}]
+[]
