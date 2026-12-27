@@ -3,11 +3,15 @@ import logging
 from datetime import date
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 
 from fundtrail.agent.rules_agent import ask
 from fundtrail.rules.application.relations import replaced_by
 from fundtrail.rules.application.search import search
+from fundtrail.web.tools import router
 
 log = logging.getLogger(__name__)
 
@@ -22,8 +26,22 @@ class Search(Question):
     k: int = Field(8, ge=1, le=20)
 
 
-def create_app(store, embedder, relations, model=None) -> FastAPI:
+def create_app(store, embedder, relations, model=None, cache=None) -> FastAPI:
     app = FastAPI(title="FundTrail")
+    # A web page on another site cannot reach this by pointing its name at 127.0.0.1.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.state.cache = cache
+    app.include_router(router)
+
+    @app.exception_handler(RequestValidationError)
+    def invalid(request, error: RequestValidationError):
+        # The default reply repeats the input, which may hold a statement password.
+        return JSONResponse(status_code=422, content={"detail": [
+            {"loc": list(e["loc"]), "msg": e["msg"]} for e in error.errors()]})
+
+    @app.get("/health")
+    def health():
+        return {"ask": model is not None}
 
     @app.post("/search")
     def search_rules(body: Search):

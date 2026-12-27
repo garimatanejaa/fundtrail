@@ -79,36 +79,55 @@ def run_overlap(files: list[str]) -> None:
     print("\nOverlap is the weight two funds share, holding by holding, on the files' own dates.")
 
 
+def load(source, password: str, read=None) -> tuple[list, int]:
+    """Holdings and doubtful row count; a ValueError message is safe to show."""
+    try:
+        holdings, doubtful = (read or read_statement)(source, password)
+    except IncorrectPasswordError:
+        raise ValueError("wrong password for this statement") from None
+    except ValueError as error:
+        raise ValueError(str(error)) from None
+    except Exception as error:  # parser errors can quote statement text, so only name the type
+        raise ValueError("could not read this as a CAMS or KFintech statement"
+                         f" ({type(error).__name__})") from None
+    if not holdings:
+        raise ValueError("no mutual fund schemes found in this statement")
+    return holdings, doubtful
+
+
+def analyse(holdings, offline: bool, equity: set[str] = frozenset(), debt: set[str] = frozenset(),
+            names=None, info=None) -> tuple[Report, Estimate | None, list[str]]:
+    """The report, the tax estimate when prices allow one, and what was skipped."""
+    if offline:
+        return (xray(holdings, None, None), None,
+                ["offline: fee comparison and tax estimate need prices from mfapi.in"])
+    info_for = cache(info or scheme_info)
+    messages, estimate = [], None
+    try:
+        report = xray(holdings, (names or scheme_names)(), lambda code: info_for(code)[1])
+    except (httpx.HTTPError, KeyError, ValueError):
+        messages.append("fees not compared: could not get fund prices from mfapi.in")
+        report = xray(holdings, None, None)
+    try:
+        estimate = estimate_tax(holdings, info_for, date.today(), equity, debt)
+    except (httpx.HTTPError, KeyError, ValueError):
+        messages.append("tax not estimated: could not get fund details from mfapi.in")
+    return report, estimate, messages
+
+
 def run(path: Path, password: str, offline: bool, slab: float | None = None,
         equity: set[str] = frozenset(), debt: set[str] = frozenset()) -> None:
     if not path.is_file():
         raise SystemExit(f"no file at {path}")
     try:
-        holdings, doubtful = read_statement(path, password)
-    except IncorrectPasswordError:
-        raise SystemExit("wrong password for this statement") from None
+        holdings, doubtful = load(path, password)
     except ValueError as error:
         raise SystemExit(str(error)) from None
-    except Exception as error:  # parser errors can quote statement text, so only name the type
-        raise SystemExit(f"could not read this as a CAMS or KFintech statement"
-                         f" ({type(error).__name__})") from None
-    if not holdings:
-        raise SystemExit("no mutual fund schemes found in this statement")
     if doubtful:
         print(f"WARNING: {doubtful} rows may be misread; check the figures against the statement.")
-
-    if offline:
-        show(xray(holdings, None, None))
-        print("\noffline: fee comparison and tax estimate need prices from mfapi.in")
-        return
-    info_for = cache(scheme_info)
-    try:
-        report = xray(holdings, scheme_names(), lambda code: info_for(code)[1])
-    except (httpx.HTTPError, KeyError, ValueError):
-        print("fees not compared: could not get fund prices from mfapi.in")
-        report = xray(holdings, None, None)
+    report, estimate, messages = analyse(holdings, offline, equity, debt)
     show(report)
-    try:
-        show_tax(estimate_tax(holdings, info_for, date.today(), equity, debt), slab, date.today())
-    except (httpx.HTTPError, KeyError, ValueError):
-        print("\ntax not estimated: could not get fund details from mfapi.in")
+    for message in messages:
+        print(f"\n{message}")
+    if estimate:
+        show_tax(estimate, slab, date.today())

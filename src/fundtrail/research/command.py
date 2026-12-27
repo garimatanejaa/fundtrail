@@ -22,7 +22,7 @@ def _dated(raw: dict[str, float]) -> dict[date, float]:
     return {date.fromisoformat(d): p for d, p in raw.items()}
 
 
-def _fund_prices(cache, code: str) -> dict[date, float]:
+def fund_prices(cache, code: str) -> dict[date, float]:
     return _dated(cache.get(f"nav:{code}", PRICE_HOURS, lambda: fetch_navs(code)))
 
 
@@ -43,19 +43,42 @@ def _plainly(action):
         raise SystemExit(f"could not fetch the data ({type(error).__name__}); try again") from None
 
 
-def show_one(kind: str, query: str, years: int, cache) -> None:
-    def work():
-        if kind == "fund":
-            scheme = find_fund(amfi_schemes(cache), query)
-            title = f"{scheme.name} - {scheme.plan} - {scheme.option}  ({scheme.category})"
-            return title, _fund_prices(cache, scheme.code), "mfapi.in (AMFI NAVs)"
+def one(kind: str, query: str, years: int, cache, schemes=None, prices=None):
+    """Title, figures (or why there are none) and the source for a fund or stock."""
+    if kind == "fund":
+        scheme = find_fund((schemes or amfi_schemes)(cache), query)
+        title = f"{scheme.name} - {scheme.plan} - {scheme.option}  ({scheme.category})"
+        history = (prices or fund_prices)(cache, scheme.code)
+        source = "mfapi.in (AMFI NAVs)"
+    else:
         symbol = ticker_symbol(query)
         stock = _stock(cache, symbol)
-        return f"{stock['name']}  ({symbol})", _dated(stock["prices"]), "Yahoo Finance, adjusted"
+        title, history = f"{stock['name']}  ({symbol})", _dated(stock["prices"])
+        source = "Yahoo Finance, adjusted"
+    return title, assess(history, years, date.today()), source
 
-    title, prices, source = _plainly(work)
+
+def ranking(cache, metric: str, years: int, category: str | None = None, index: str | None = None,
+            tickers: list[str] | None = None, schemes=None, prices=None):
+    """Ranked (name, figures), skipped (name, reason), how many were tried, and the source."""
+    if category:
+        funds = category_funds((schemes or amfi_schemes)(cache), category, date.today())
+        candidates = [(s.name, s.code) for s in funds]
+        load = lambda code: (prices or fund_prices)(cache, code)  # noqa: E731
+        source = "mfapi.in (AMFI NAVs), Direct Growth funds"
+    else:
+        symbols = tickers or cache.get(f"index:{index.lower()}", LIST_HOURS,
+                                       lambda: fetch_index(index))
+        candidates = [(s.upper(), ticker_symbol(s)) for s in symbols]
+        load = lambda symbol: _dated(_stock(cache, symbol)["prices"])  # noqa: E731
+        source = "Yahoo Finance, adjusted"
+    ranked, skipped = rank(candidates, load, metric, years, date.today())
+    return ranked, skipped, len(candidates), source
+
+
+def show_one(kind: str, query: str, years: int, cache) -> None:
+    title, figures, source = _plainly(lambda: one(kind, query, years, cache))
     print(title)
-    figures = assess(prices, years, date.today())
     if isinstance(figures, str):
         print(f"  {figures}")
     else:
@@ -75,20 +98,9 @@ def _row(figures: Metrics) -> str:
 
 def show_ranking(cache, metric: str, years: int, top: int, category: str | None = None,
                  index: str | None = None, tickers: list[str] | None = None) -> None:
-    def work():
-        if category:
-            funds = category_funds(amfi_schemes(cache), category, date.today())
-            return ([(s.name, s.code) for s in funds], lambda code: _fund_prices(cache, code),
-                    "mfapi.in (AMFI NAVs), Direct Growth funds")
-        symbols = tickers or cache.get(f"index:{index.lower()}", LIST_HOURS,
-                                       lambda: fetch_index(index))
-        pairs = [(s.upper(), ticker_symbol(s)) for s in symbols]
-        return (pairs, lambda symbol: _dated(_stock(cache, symbol)["prices"]),
-                "Yahoo Finance, adjusted")
-
-    candidates, load, source = _plainly(work)
-    ranked, skipped = rank(candidates, load, metric, years, date.today())
-    print(f"Ranked by {metric} over {years} years ({len(ranked)} of {len(candidates)})")
+    ranked, skipped, total, source = _plainly(
+        lambda: ranking(cache, metric, years, category, index, tickers))
+    print(f"Ranked by {metric} over {years} years ({len(ranked)} of {total})")
     for position, (name, figures) in enumerate(ranked[:top], start=1):
         print(f"{position:2}. {name[:48]:48}  {_row(figures)}")
     for name, reason in skipped:

@@ -4,3 +4,5 @@ data/dataset/
 .venv/
 __pycache__/
 data/statements/
+mac/.build/
+mac/FundTrail.app/

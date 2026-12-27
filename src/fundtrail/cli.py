@@ -157,6 +157,7 @@ def main() -> None:
 def serve(store: ClauseStore, embedder: NomicEmbedder) -> None:
     import uvicorn
 
+    from fundtrail.research.infrastructure.cache import Cache
     from fundtrail.web.api import create_app
 
     try:
@@ -167,7 +168,9 @@ def serve(store: ClauseStore, embedder: NomicEmbedder) -> None:
     relations, _ = load_relations(RELATIONS)
     embedder.embed_query("warm up")  # load once, before requests arrive together
     # Local only: there is no login and no rate limit.
-    uvicorn.run(create_app(store, embedder, relations, model), host="127.0.0.1", port=8000)
+    research_cache = Cache(os.environ.get("DATABASE_URL", DATABASE_URL))
+    uvicorn.run(create_app(store, embedder, relations, model, research_cache),
+                host="127.0.0.1", port=8000)
 
 
 def answer_question(model, question, as_of, store, embedder) -> None:

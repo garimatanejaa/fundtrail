@@ -2,6 +2,7 @@
 import re
 from datetime import date
 from pathlib import Path
+from typing import IO
 
 import casparser
 
@@ -33,7 +34,9 @@ def holdings_from(data) -> list[Holding]:
     ]
 
 
-def read_statement(path: Path, password: str) -> tuple[list[Holding], int]:
+def read_statement(source: Path | IO[bytes], password: str) -> tuple[list[Holding], int]:
     """Holdings and the number of rows the parser warned about."""
-    data = casparser.read_cas_pdf(str(path), password)
+    if isinstance(source, Path):
+        source = str(source)
+    data = casparser.read_cas_pdf(source, password)
     return holdings_from(data), len(data.parse_warnings)

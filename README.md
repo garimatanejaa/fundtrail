@@ -95,6 +95,17 @@ AMFI and mfapi.in (funds) and Yahoo Finance adjusted prices (stocks). Downloads 
 Postgres for 12 to 24 hours. Past figures only, no advice. The usage terms of these sources have
 not been checked; keep it to personal use until they are.
 
+## Mac app
+
+```bash
+uv run fundtrail serve      # keep running
+./mac/build-app.sh          # once, then open mac/FundTrail.app
+```
+
+Rules search and ask, statement X-ray, fund overlap and research in one window. It talks only to
+the API on your Mac and holds no key. Needs macOS 14 and the Swift toolchain (Command Line Tools
+is enough). Tests: `./mac/test.sh`. The app is signed for local use only, not for sharing.
+
 ## Asking questions
 
 `ask` sends your question and the retrieved clauses to a model. Set one up in a `.env` file.

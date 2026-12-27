@@ -42,7 +42,8 @@ class Model:
 
 
 def client(hits=(HIT,), model=None, store=None):
-    return TestClient(create_app(store or Store(list(hits)), Embedder(), RELATIONS, model))
+    return TestClient(create_app(store or Store(list(hits)), Embedder(), RELATIONS, model),
+                      base_url="http://127.0.0.1")
 
 
 def test_search_returns_clauses_with_source_and_replaced_circulars():
