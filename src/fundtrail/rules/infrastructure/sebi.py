@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
-from asof.rules.application.ingest import read_manifest, write_manifest
-from asof.rules.domain.clause import Circular
+from fundtrail.rules.application.ingest import read_manifest, write_manifest
+from fundtrail.rules.domain.clause import Circular
 
 HOST = "https://www.sebi.gov.in/"
 TITLE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
@@ -40,7 +40,7 @@ def parse_circular_page(html: str, url: str) -> CircularPage:
 
 
 def http_get(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": "asof-research"})
+    request = urllib.request.Request(url, headers={"User-Agent": "fundtrail-research"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()
 

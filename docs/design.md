@@ -1,8 +1,6 @@
-# AsOf: design
+# FundTrail: design
 
 Date: 2026-12-27. Status: approved; scope updates included.
-
-"AsOf" is a working name.
 
 ## Intent
 

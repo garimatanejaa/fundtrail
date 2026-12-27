@@ -2,7 +2,7 @@ from datetime import date
 
 import pandas as pd
 
-from asof.rules.infrastructure.dataset import load_corpus
+from fundtrail.rules.infrastructure.dataset import load_corpus
 
 
 def test_keeps_only_mutual_fund_circulars(tmp_path):

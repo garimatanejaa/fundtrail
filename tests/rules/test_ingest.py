@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from asof.rules.application.ingest import add_pdf, read_manifest
-from asof.rules.domain.clause import Circular
+from fundtrail.rules.application.ingest import add_pdf, read_manifest
+from fundtrail.rules.domain.clause import Circular
 
 CIRCULAR = Circular("C-1", "T", date(2024, 1, 1), "https://example.test")
 TWO = lambda p: "1. First\n2. Second\n"

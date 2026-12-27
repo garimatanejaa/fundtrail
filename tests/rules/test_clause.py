@@ -1,6 +1,6 @@
 import pytest
 
-from asof.rules.domain.clause import split_clauses
+from fundtrail.rules.domain.clause import split_clauses
 
 TEXT = """CHAPTER 1
 1. Expense Ratio

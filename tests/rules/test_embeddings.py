@@ -1,6 +1,6 @@
 import pytest
 
-from asof.rules.infrastructure.embeddings import NomicEmbedder
+from fundtrail.rules.infrastructure.embeddings import NomicEmbedder
 
 pytestmark = pytest.mark.model
 

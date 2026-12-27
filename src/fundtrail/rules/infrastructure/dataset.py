@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from asof.rules.domain.clause import Circular
+from fundtrail.rules.domain.clause import Circular
 
 REVISION = "421b59bf7460c548983f33df5e42ceefebb023df"
 BASE = f"https://huggingface.co/datasets/opnsrcntrbtrian/sebi-circulars/resolve/{REVISION}"

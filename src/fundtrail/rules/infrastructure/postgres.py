@@ -4,7 +4,7 @@ import psycopg
 from pgvector import Vector
 from pgvector.psycopg import register_vector
 
-from asof.rules.domain.clause import Circular, Clause
+from fundtrail.rules.domain.clause import Circular, Clause
 
 SCHEMA = """
 create table if not exists circulars (

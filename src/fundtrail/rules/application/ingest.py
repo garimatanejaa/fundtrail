@@ -4,8 +4,8 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-from asof.rules.domain.clause import Circular, Clause, split_clauses
-from asof.rules.infrastructure.pdf import extract_text
+from fundtrail.rules.domain.clause import Circular, Clause, split_clauses
+from fundtrail.rules.infrastructure.pdf import extract_text
 
 HEADER = ["circular_number", "title", "issued_on", "url", "file"]
 

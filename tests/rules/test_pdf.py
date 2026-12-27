@@ -1,7 +1,7 @@
 import pytest
 from pypdf import PdfWriter
 
-from asof.rules.infrastructure.pdf import NoTextError, extract_text
+from fundtrail.rules.infrastructure.pdf import NoTextError, extract_text
 
 
 def test_pdf_without_text_is_rejected(tmp_path):

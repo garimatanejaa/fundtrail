@@ -2,9 +2,9 @@ from datetime import date
 
 import pytest
 
-from asof.rules.application.ingest import read_manifest, write_manifest
-from asof.rules.domain.clause import Circular
-from asof.rules.infrastructure.sebi import fetch, parse_circular_page
+from fundtrail.rules.application.ingest import read_manifest, write_manifest
+from fundtrail.rules.domain.clause import Circular
+from fundtrail.rules.infrastructure.sebi import fetch, parse_circular_page
 
 HTML = """<h1>Common Advertisement Code
  </h1><div class='date_value'><h5>Dec 18, 2026</h5></div>

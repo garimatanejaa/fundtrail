@@ -3,17 +3,17 @@ import os
 from datetime import date
 from pathlib import Path
 
-from asof.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
-from asof.rules.application.ingest import add_pdf, ingest_circular, read_manifest
-from asof.rules.application.search import search
-from asof.rules.domain.clause import Circular
-from asof.rules.infrastructure.dataset import download, load_corpus
-from asof.rules.infrastructure.embeddings import NomicEmbedder
-from asof.rules.infrastructure.pdf import extract_text
-from asof.rules.infrastructure.postgres import ClauseStore
-from asof.rules.infrastructure.sebi import fetch
+from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
+from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
+from fundtrail.rules.application.search import search
+from fundtrail.rules.domain.clause import Circular
+from fundtrail.rules.infrastructure.dataset import download, load_corpus
+from fundtrail.rules.infrastructure.embeddings import NomicEmbedder
+from fundtrail.rules.infrastructure.pdf import extract_text
+from fundtrail.rules.infrastructure.postgres import ClauseStore
+from fundtrail.rules.infrastructure.sebi import fetch
 
-DATABASE_URL = "postgresql://postgres:postgres@localhost:5433/asof"
+DATABASE_URL = "postgresql://postgres:postgres@localhost:5433/fundtrail"
 MANIFEST = Path("data/manifest.csv")
 PDF_DIR = Path("data/pdfs")
 DATASET_DIR = Path("data/dataset")
@@ -22,7 +22,7 @@ GOLDEN = Path("evals/golden.yaml")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="asof")
+    parser = argparse.ArgumentParser(prog="fundtrail")
     commands = parser.add_subparsers(dest="command", required=True)
     add = commands.add_parser("add", help="add a circular from a PDF")
     add.add_argument("file", type=Path)
