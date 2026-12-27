@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
+from fundtrail.rules.application.relations import apply_relations, load_relations
 from fundtrail.rules.application.search import search
 from fundtrail.rules.domain.clause import Circular
 from fundtrail.rules.infrastructure.dataset import download, load_corpus
@@ -19,6 +20,7 @@ PDF_DIR = Path("data/pdfs")
 DATASET_DIR = Path("data/dataset")
 URLS = Path("data/urls.txt")
 GOLDEN = Path("evals/golden.yaml")
+RELATIONS = Path("data/relations.yaml")
 
 
 def main() -> None:
@@ -39,6 +41,8 @@ def main() -> None:
     find.add_argument("-k", type=int, default=5)
     score = commands.add_parser("evaluate", help="measure retrieval on a golden set")
     score.add_argument("--set", choices=["own", "dataset"], default="own")
+    relations = commands.add_parser("relations", help="rule replacement history")
+    relations.add_argument("action", choices=["apply"])
     args = parser.parse_args()
 
     if args.command == "fetch":
@@ -55,11 +59,21 @@ def main() -> None:
         circular = Circular(args.number, args.title, args.issued_on, args.url)
         count = add_pdf(args.file, circular, MANIFEST, PDF_DIR, store, embedder, replace=args.replace)
         print(f"{circular.number}: {count} clauses")
+        apply_dates(store)
     elif args.command == "ingest":
-        ingest(store, embedder)
+        try:
+            ingest(store, embedder)
+        finally:
+            apply_dates(store)  # saving a circular resets its dates
+    elif args.command == "relations":
+        apply_dates(store)
     elif args.command == "search":
-        for hit in search(args.question, args.as_of, args.k, store, embedder):
-            print(f"{hit.score:.3f}  {hit.circular_number}  clause {hit.clause_no}")
+        hits = search(args.question, args.as_of, args.k, store, embedder)
+        if not hits:
+            print(f"no rule in force on {args.as_of}")
+        for hit in hits:
+            note = "" if hit.checked else "  (history not checked)"
+            print(f"{hit.score:.3f}  {hit.circular_number}  clause {hit.clause_no}{note}")
             print(f"       {' '.join(hit.text.split())[:200]}")
     elif args.command == "evaluate":
         if args.set == "own":
@@ -85,3 +99,8 @@ def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
     for position, (circular, text) in enumerate(circulars, start=1):
         count = ingest_circular(circular, text, store, embedder)
         print(f"[{position}/{len(circulars)}] {circular.number}: {count} clauses", flush=True)
+
+
+def apply_dates(store: ClauseStore) -> None:
+    changed = apply_relations(store, *load_relations(RELATIONS))
+    print(f"dates applied: {changed} clauses differ from their issue date")

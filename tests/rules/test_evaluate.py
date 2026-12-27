@@ -59,16 +59,17 @@ def test_load_dataset_golden_skips_unknown_circulars(tmp_path):
     assert items == [GoldenItem("kept", DAY, (ClauseRef("C-2", None),), (ClauseRef("C-1", None),))]
 
 
-def test_search_embeds_the_question_and_asks_the_store():
+def test_search_embeds_the_question_and_passes_the_date_only_when_dated():
     class Embedder:
         def embed_query(self, text):
             return [float(len(text))]
 
     class Store:
-        def search(self, embedding, k):
-            return [(embedding, k)]
+        def search(self, embedding, k, as_of=None):
+            return [(embedding, k, as_of)]
 
-    assert search("abc", DAY, 5, Store(), Embedder()) == [([3.0], 5)]
+    assert search("abc", DAY, 5, Store(), Embedder()) == [([3.0], 5, DAY)]
+    assert search("abc", DAY, 5, Store(), Embedder(), dated=False) == [([3.0], 5, None)]
 
 
 @pytest.mark.parametrize("correct", [

@@ -35,3 +35,18 @@ def test_save_twice_then_search(store):
     assert not store.exists("C-1", "9")
     assert store.exists("C-1")
     assert not store.exists("C-9")
+
+
+def test_search_only_returns_clauses_in_force(store):
+    circular = Circular("C-1", "T", date(2024, 1, 1), "u")
+    vectors = [[1.0] + [0.0] * 767, [0.0, 1.0] + [0.0] * 766]
+    store.save(circular, [Clause("1", (), "a"), Clause("2", (), "b")], vectors)
+    store.set_validity([("C-1", "1", date(2024, 1, 1), date(2025, 1, 1), True),
+                        ("C-1", "2", date(2025, 1, 1), None, False)])
+    on = lambda d: [h.clause_no for h in store.search(vectors[0], 10, as_of=d)]
+    assert on(date(2024, 12, 31)) == ["1"]
+    assert on(date(2025, 1, 1)) == ["2"]
+    assert on(date(2023, 1, 1)) == []
+    assert len(store.search(vectors[0], 10)) == 2
+    assert [h.checked for h in store.search(vectors[0], 10)] == [True, False]
+    assert store.clause_keys() == [("C-1", "1", date(2024, 1, 1)), ("C-1", "2", date(2024, 1, 1))]

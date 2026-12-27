@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 
 import psycopg
 from pgvector import Vector
@@ -23,6 +24,7 @@ create table if not exists clauses (
     embedding vector(768) not null,
     primary key (circular_number, clause_no)
 );
+alter table clauses add column if not exists history_checked boolean not null default false;
 """
 
 
@@ -32,6 +34,7 @@ class SearchHit:
     clause_no: str
     text: str
     score: float
+    checked: bool = False
 
 
 class ClauseStore:
@@ -58,7 +61,8 @@ class ClauseStore:
             )
             conn.execute("delete from clauses where circular_number = %s", (circular.number,))
             conn.cursor().executemany(
-                "insert into clauses values (%s, %s, %s, %s, %s, null, %s)",
+                "insert into clauses (circular_number, clause_no, heading_trail, text, effective_from,"
+                " effective_to, embedding) values (%s, %s, %s, %s, %s, null, %s)",
                 [
                     (circular.number, c.clause_no, list(c.heading_trail), c.text,
                      circular.issued_on, Vector(e))
@@ -66,14 +70,34 @@ class ClauseStore:
                 ],
             )
 
-    def search(self, embedding: list[float], k: int) -> list[SearchHit]:
+    def search(self, embedding: list[float], k: int, as_of: date | None = None) -> list[SearchHit]:
+        in_force = "" if as_of is None else (
+            " where effective_from <= %(d)s and (effective_to is null or %(d)s < effective_to)"
+        )
         with self._connect() as conn:
             rows = conn.execute(
-                "select circular_number, clause_no, text, 1 - (embedding <=> %(q)s) from clauses"
-                " order by embedding <=> %(q)s limit %(k)s",
-                {"q": Vector(embedding), "k": k},
+                "select circular_number, clause_no, text, 1 - (embedding <=> %(q)s), history_checked"
+                f" from clauses{in_force} order by embedding <=> %(q)s limit %(k)s",
+                {"q": Vector(embedding), "k": k, "d": as_of},
             ).fetchall()
         return [SearchHit(*row) for row in rows]
+
+    def clause_keys(self) -> list[tuple[str, str, date]]:
+        """Every clause with its circular's issue date."""
+        with self._connect() as conn:
+            return conn.execute(
+                "select c.circular_number, c.clause_no, r.issued_on from clauses c"
+                " join circulars r on r.number = c.circular_number order by 1, 2"
+            ).fetchall()
+
+    def set_validity(self, rows: list[tuple[str, str, date, date | None, bool]]) -> None:
+        with self._connect() as conn:  # one transaction
+            conn.cursor().executemany(
+                "update clauses set effective_from = %s, effective_to = %s, history_checked = %s"
+                " where circular_number = %s and clause_no = %s",
+                [(start, end, checked, number, clause)
+                 for number, clause, start, end, checked in rows],
+            )
 
     def exists(self, circular_number: str, clause_no: str | None = None) -> bool:
         query, params = "select 1 from clauses where circular_number = %s", [circular_number]

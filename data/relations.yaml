@@ -1,0 +1,4 @@
+# Which rules replace which. Only entries with checked: true count.
+# See data/relations.proposed.yaml for candidates.
+reviewed: []
+relations: []
