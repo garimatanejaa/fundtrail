@@ -8,7 +8,6 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "einops>=0.8.2",
     "pandas>=3.1.2",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.11",
@@ -30,4 +29,4 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-markers = ["integration: needs Postgres"]
+markers = ["integration: needs Postgres", "model: loads the embedding model"]

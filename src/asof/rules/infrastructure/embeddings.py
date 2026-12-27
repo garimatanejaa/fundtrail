@@ -8,7 +8,7 @@ class NomicEmbedder:
     def _model(self):
         from sentence_transformers import SentenceTransformer  # slow import
 
-        return SentenceTransformer(MODEL, trust_remote_code=True)
+        return SentenceTransformer(MODEL)
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         return self._encode([f"search_document: {t}" for t in texts])
