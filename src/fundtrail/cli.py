@@ -5,7 +5,9 @@ from pathlib import Path
 
 from fundtrail.agent.llm import chat_model, load_env
 from fundtrail.agent.rules_agent import ask
-from fundtrail.config import RELATIONS, database
+from fundtrail.config import (
+    RELATIONS, database, dataset_dir, keep_model_in_home, manifest, pdf_dir, urls,
+)
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
 from fundtrail.rules.application.propose import propose, unreplaced, write_proposals
@@ -18,15 +20,12 @@ from fundtrail.rules.infrastructure.pdf import extract_text
 from fundtrail.rules.infrastructure.store import ClauseStore
 from fundtrail.rules.infrastructure.sebi import fetch
 
-MANIFEST = Path("data/manifest.csv")
-PDF_DIR = Path("data/pdfs")
-DATASET_DIR = Path("data/dataset")
-URLS = Path("data/urls.txt")
 GOLDEN = Path("evals/golden.yaml")
 PROPOSED = Path("data/relations.proposed.yaml")
 
 
 def main() -> None:
+    keep_model_in_home()
     parser = argparse.ArgumentParser(prog="fundtrail")
     commands = parser.add_subparsers(dest="command", required=True)
     add = commands.add_parser("add", help="add a circular from a PDF")
@@ -37,7 +36,7 @@ def main() -> None:
     add.add_argument("--url", default="")
     add.add_argument("--replace", action="store_true")
     commands.add_parser("ingest", help="load the dataset and the manifest PDFs")
-    commands.add_parser("fetch", help="download the circulars listed in data/urls.txt")
+    commands.add_parser("fetch", help="download the circulars listed in urls.txt")
     find = commands.add_parser("search", help="search clauses")
     find.add_argument("question")
     find.add_argument("--as-of", type=date.fromisoformat, default=date.today())
@@ -101,9 +100,11 @@ def main() -> None:
         return
 
     if args.command == "fetch":
-        lines = (line.strip() for line in URLS.read_text().splitlines())
+        if not urls().exists():
+            raise SystemExit(f"list SEBI circular page URLs in {urls()} first")
+        lines = (line.strip() for line in urls().read_text().splitlines())
         urls = [line for line in lines if line and not line.startswith("#")]
-        print(f"downloaded {fetch(urls, MANIFEST, PDF_DIR)} new circulars")
+        print(f"downloaded {fetch(urls, manifest(), pdf_dir())} new circulars")
         return
 
     model = chat_model(load_env()) if args.command == "ask" else None
@@ -114,7 +115,7 @@ def main() -> None:
 
     if args.command == "add":
         circular = Circular(args.number, args.title, args.issued_on, args.url)
-        count = add_pdf(args.file, circular, MANIFEST, PDF_DIR, store, embedder, replace=args.replace)
+        count = add_pdf(args.file, circular, manifest(), pdf_dir(), store, embedder, replace=args.replace)
         print(f"{circular.number}: {count} clauses")
         apply_dates(store)
     elif args.command == "ingest":
@@ -143,7 +144,7 @@ def main() -> None:
         if args.set == "own":
             items = load_golden(GOLDEN)
         else:
-            items = load_dataset_golden(DATASET_DIR / "golden_v7.parquet", store.exists)
+            items = load_dataset_golden(dataset_dir() / "golden_v7.parquet", store.exists)
         for mode, dated in (("plain", False), ("dated", True)):
             report = evaluate(
                 items, lambda q, d, k: search(q, d, k, store, embedder, dated=dated), store.exists
@@ -182,16 +183,16 @@ def answer_question(model, question, as_of, store, embedder) -> None:
 
 
 def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
-    download(DATASET_DIR)
+    download(dataset_dir())
     # Manifest entries come last, so they win over the dataset.
-    circulars = load_corpus(DATASET_DIR / "corpus.parquet")
+    circulars = load_corpus(dataset_dir() / "corpus.parquet")
     held = {c.number for c, _ in circulars}
-    for circular, name in read_manifest(MANIFEST):
-        if not (PDF_DIR / name).exists():
-            raise SystemExit(f"{circular.number}: missing {PDF_DIR / name}; run fetch or add it again")
+    for circular, name in read_manifest(manifest()):
+        if not (pdf_dir() / name).exists():
+            raise SystemExit(f"{circular.number}: missing {pdf_dir() / name}; run fetch or add it again")
         if circular.number in held:
-            print(f"note: {circular.number} from {MANIFEST} replaces the dataset text")
-        circulars.append((circular, extract_text(PDF_DIR / name)))
+            print(f"note: {circular.number} from {manifest()} replaces the dataset text")
+        circulars.append((circular, extract_text(pdf_dir() / name)))
     for position, (circular, text) in enumerate(circulars, start=1):
         count = ingest_circular(circular, text, store, embedder)
         print(f"[{position}/{len(circulars)}] {circular.number}: {count} clauses", flush=True)
@@ -203,10 +204,10 @@ def apply_dates(store: ClauseStore) -> None:
 
 
 def write_relation_proposals() -> None:
-    download(DATASET_DIR)
-    circulars = load_corpus(DATASET_DIR / "corpus.parquet")
-    circulars += [(c, extract_text(PDF_DIR / name)) for c, name in read_manifest(MANIFEST)]
-    found = propose(circulars, load_lineage(DATASET_DIR / "lineage.parquet"))
+    download(dataset_dir())
+    circulars = load_corpus(dataset_dir() / "corpus.parquet")
+    circulars += [(c, extract_text(pdf_dir() / name)) for c, name in read_manifest(manifest())]
+    found = propose(circulars, load_lineage(dataset_dir() / "lineage.parquet"))
     write_proposals(found, PROPOSED)
     print(f"{len(found)} candidates written to {PROPOSED}")
     gaps = unreplaced([c for c, _ in circulars], found)

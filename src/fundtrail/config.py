@@ -1,7 +1,8 @@
 import os
+from collections.abc import MutableMapping
 from pathlib import Path
 
-RELATIONS = Path("data/relations.yaml")
+RELATIONS = Path(__file__).with_name("relations.yaml")  # ships inside the package
 API_URL = "http://127.0.0.1:8000"
 
 
@@ -13,3 +14,25 @@ def home() -> Path:
 
 def database() -> Path:
     return home() / "fundtrail.db"
+
+
+def dataset_dir() -> Path:
+    return home() / "dataset"
+
+
+def pdf_dir() -> Path:
+    return home() / "pdfs"
+
+
+def manifest() -> Path:
+    return home() / "manifest.csv"
+
+
+def urls() -> Path:
+    return home() / "urls.txt"
+
+
+def keep_model_in_home(env: MutableMapping[str, str] = os.environ) -> None:
+    """With a chosen folder, the search model goes there too, so removing it removes everything."""
+    if env.get("FUNDTRAIL_HOME"):
+        env.setdefault("HF_HOME", str(Path(env["FUNDTRAIL_HOME"]) / "model"))
