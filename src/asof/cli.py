@@ -9,11 +9,13 @@ from asof.rules.infrastructure.dataset import download, load_corpus
 from asof.rules.infrastructure.embeddings import NomicEmbedder
 from asof.rules.infrastructure.pdf import extract_text
 from asof.rules.infrastructure.postgres import ClauseStore
+from asof.rules.infrastructure.sebi import fetch
 
 DATABASE_URL = "postgresql://postgres:postgres@localhost:5433/asof"
 MANIFEST = Path("data/manifest.csv")
 PDF_DIR = Path("data/pdfs")
 DATASET_DIR = Path("data/dataset")
+URLS = Path("data/urls.txt")
 
 
 def main() -> None:
@@ -27,7 +29,14 @@ def main() -> None:
     add.add_argument("--url", default="")
     add.add_argument("--replace", action="store_true")
     commands.add_parser("ingest", help="load the dataset and the manifest PDFs")
+    commands.add_parser("fetch", help="download the circulars listed in data/urls.txt")
     args = parser.parse_args()
+
+    if args.command == "fetch":
+        lines = (line.strip() for line in URLS.read_text().splitlines())
+        urls = [line for line in lines if line and not line.startswith("#")]
+        print(f"downloaded {fetch(urls, MANIFEST, PDF_DIR)} new circulars")
+        return
 
     store = ClauseStore(os.environ.get("DATABASE_URL", DATABASE_URL))
     store.create_schema()
