@@ -10,39 +10,30 @@ Research only, not financial advice.
 
 ## Install
 
-FundTrail is built from source. You need macOS 14 or newer, [uv](https://docs.astral.sh/uv/),
-[Docker](https://www.docker.com/products/docker-desktop/) and the Swift toolchain (Command Line
-Tools is enough: `xcode-select --install`).
+For a Mac with Apple Silicon and macOS 14 or newer. Nothing else is needed first.
 
 ```bash
-git clone https://github.com/garimatanejaa/fundtrail.git
-cd fundtrail
-docker compose up -d db          # the database
-uv sync
-uv run fundtrail ingest          # loads the circulars; downloads data and a model the first time
-./mac/build-app.sh               # builds mac/FundTrail.app
+curl -fsSL https://raw.githubusercontent.com/garimatanejaa/fundtrail/main/install.sh | bash
 ```
 
-The app is signed for your own Mac only, not for sharing.
-
-## Open the app
-
-With Docker running, start the backend and leave that Terminal open:
+This puts FundTrail in `/Applications` (or `~/Applications` when that is not writable). Open it
+from Spotlight. To remove it:
 
 ```bash
-docker compose up -d db
-uv run fundtrail serve
+curl -fsSL https://raw.githubusercontent.com/garimatanejaa/fundtrail/main/install.sh | bash -s -- --uninstall
 ```
 
-Then, from a second Terminal in the same folder:
+You can also download `FundTrail.zip` from the
+[latest release](https://github.com/garimatanejaa/fundtrail/releases/latest). The app is not
+notarized by Apple, so macOS blocks a copy downloaded with a browser: open it once, then allow it
+under System Settings → Privacy & Security.
 
-```bash
-open mac/FundTrail.app
-```
+### First launch
 
-The app talks only to the backend on your Mac. If it is not running, the app says so.
-When you are done, close the app, press Ctrl+C in the backend Terminal and run
-`docker compose stop`.
+The app sets itself up once and shows each step. It needs an internet connection and several
+gigabytes of free disk space, and takes several minutes: it downloads Python and libraries (over
+1 GB installed), a search model (about 500 MB) and the circulars, then reads every clause. If a
+step fails, press **Retry**; finished steps are kept.
 
 ## Using the app
 
@@ -95,32 +86,30 @@ of risk or consistency.
 
 ## Asking questions
 
-`ask` sends your question and the retrieved clauses to a model. Set one up in a `.env` file in the project folder, then restart
-`fundtrail serve`.
+**Ask** sends your question and the matching clauses to a language model. Everything else works
+without one. Open **Settings** (⌘,), enter the details and press **Save**.
 
-OpenRouter (default, Claude Opus 5.6 unless `FUNDTRAIL_MODEL` says otherwise):
+| Provider | API key | Provider address | Model |
+| --- | --- | --- | --- |
+| OpenRouter (default: Claude Opus 5.6) | your key | blank | blank, or another model name |
+| Any OpenAI-compatible provider | your key | its `/v1` address | a model that supports tools |
+| A local server such as Ollama | blank | `http://localhost:11434/v1` | a model that supports tools |
 
-```
-OPENROUTER_API_KEY=your-key
-```
+The key is kept in your macOS Keychain. Paid models cost money per question. The answer cites
+circular and clause. Code then checks that every citation and percentage is in the retrieved text,
+and shows a warning if one is not.
 
-Any other OpenAI-compatible provider, including a local server:
-
-```
-FUNDTRAIL_BASE_URL=http://localhost:11434/v1
-FUNDTRAIL_MODEL=name-of-a-model-that-supports-tools
-FUNDTRAIL_API_KEY=your-key   # leave out for a local server
-```
-
-Paid models cost money per question. The answer cites circular and clause. Code then checks that every citation and
-percentage is in the retrieved text, and prints a warning if one is not.
-
+On the command line, put `OPENROUTER_API_KEY`, or `FUNDTRAIL_BASE_URL`, `FUNDTRAIL_MODEL` and
+`FUNDTRAIL_API_KEY`, in a `.env` file.
 
 ## Command line and web page
 
-Everything the app does also works from the terminal:
+From a clone of this repository, with [uv](https://docs.astral.sh/uv/), everything the app does
+also works from the terminal. It shares the app's data.
 
 ```bash
+uv sync
+uv run fundtrail ingest                                    # once, unless the app has done it
 uv run fundtrail search "maximum NFO period" --as-of 2021-06-01
 uv run fundtrail ask "How long can an NFO stay open?"
 uv run fundtrail xray path/to/statement.pdf --slab 30      # --offline, --equity ISIN, --debt ISIN
@@ -130,9 +119,10 @@ uv run fundtrail research stock RELIANCE --years 5
 uv run fundtrail research rank --category "flexi cap" --by risk
 ```
 
-There is also a web page for rule search. With `fundtrail serve` running:
+There is also a web page for rule search:
 
 ```bash
+uv run fundtrail serve                                     # in its own Terminal
 uv run streamlit run src/fundtrail/web/app.py --server.address localhost
 ```
 
@@ -144,20 +134,18 @@ Open http://localhost:8501. It has no login or rate limit, so do not expose it t
 uv run fundtrail add circular.pdf --number N --title T --issued-on YYYY-MM-DD
 ```
 
-Or list SEBI circular page URLs in `data/urls.txt`, then run `uv run fundtrail fetch` and
-`uv run fundtrail ingest`.
+Or list SEBI circular page URLs in `urls.txt` in the data folder, then run `uv run fundtrail fetch`
+and `uv run fundtrail ingest`.
 
-Which rule replaces which is recorded in `data/relations.yaml`. After editing it, run
+Which rule replaces which is recorded in `src/fundtrail/relations.yaml`. After editing it, run
 `uv run fundtrail relations apply`. Only entries marked `checked: true` count.
 
 ## Your data
 
-| What | Where |
-| --- | --- |
-| Circulars, clauses and cached prices | the Postgres volume in Docker |
-| Downloaded dataset and circular PDFs | `data/dataset/`, `data/pdfs/` (not in Git) |
-| Model key | `.env` (not in Git) |
-| Your statement | read when you analyse it, never stored |
+Everything FundTrail writes is in `~/Library/Application Support/FundTrail`: the database, the
+downloaded circulars, the search model, its Python environment and the log. The model key is in
+your Keychain. Your statement is read when you analyse it and never stored. Uninstalling leaves the
+data folder; delete it to remove everything. Set `FUNDTRAIL_HOME` to use another folder.
 
 Name, PAN, email, address and folio numbers are dropped as the statement is read. For fees and
 tax, FundTrail asks mfapi.in for prices by scheme code, so that site can see which funds were
@@ -165,7 +153,7 @@ looked up. `ask` sends your question and the retrieved clauses to your model pro
 
 ## Limits
 
-- Replacement history is only as complete as `data/relations.yaml`.
+- Replacement history is only as complete as `src/fundtrail/relations.yaml`.
 - Tax is an estimate for a resident individual with tax year 2026-27 rates, checked on
   2026-12-27. It leaves out surcharge, exit load and your other capital gains.
 - Research uses past prices only, from AMFI, mfapi.in and Yahoo Finance. Index rankings use
@@ -200,11 +188,15 @@ pinned to one revision. Its accuracy is unverified. Circular text originates fro
 
 ## Develop
 
+Building the app needs the Swift toolchain (Command Line Tools is enough).
+
 ```bash
-uv run pytest                                              # needs the database
-uv run pytest -m "not integration and not model"           # needs neither
+uv run pytest
+uv run pytest -m "not integration and not model"           # no network, no model
 ./mac/test.sh                                              # Mac app tests
 uv run fundtrail evaluate --set own                        # or --set dataset
+./mac/build-app.sh                                         # builds mac/FundTrail.app
+scripts/build-release.sh                                   # builds dist/FundTrail.zip
 ```
 
 | Folder | What |

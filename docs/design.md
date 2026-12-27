@@ -51,7 +51,7 @@ A was chosen by the author. Rules are built first, so B is what remains if time 
 ### Parts
 
 - **Agent:** LangGraph. A router sends a question to the rules agent, the portfolio agent, the research agent, more than one of them, or an out-of-scope reply.
-- **Store:** Postgres with pgvector.
+- **Store:** SQLite, one file; search compares the question with every clause. See `release-design.md`.
 - **LLM:** any OpenAI-compatible endpoint. Claude Opus 5.6 through OpenRouter by default. Routing arrives with the second agent.
 - **Embeddings:** `nomic-embed-text`, run locally and in the hosted demo.
 - **API:** FastAPI. All logic sits behind it, so every front end shows the same answers.
@@ -103,7 +103,7 @@ Rules, Portfolio and Research have `domain`, `application` and `infrastructure` 
 ### Fund and stock research
 
 - Sources: AMFI and mfapi.in for funds, Yahoo Finance for stocks, niftyindices.com for index members.
-- Prices are cached in Postgres.
+- Prices are cached in SQLite.
 - The return and risk functions are shared with the X-ray.
 - Rankings list skipped candidates with the reason.
 

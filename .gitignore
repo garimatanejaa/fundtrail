@@ -6,3 +6,4 @@ __pycache__/
 data/statements/
 mac/.build/
 mac/FundTrail.app/
+dist/
