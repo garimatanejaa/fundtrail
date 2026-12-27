@@ -7,6 +7,8 @@ APP=FundTrail.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/FundTrail" "$APP/Contents/MacOS/"
+# Debug symbols name the folders of the machine that built it.
+strip -S -x "$APP/Contents/MacOS/FundTrail"
 
 # What the app needs to set itself up: uv, the package and its locked dependencies.
 RESOURCES="$APP/Contents/Resources"
