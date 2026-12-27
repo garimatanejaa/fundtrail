@@ -23,6 +23,10 @@ def download(dest: Path) -> None:
         partial.replace(target)
 
 
+def _text(value) -> str:
+    return value if isinstance(value, str) else ""  # missing values arrive as None or NaN
+
+
 def load_corpus(path: Path) -> list[tuple[Circular, str]]:
     frame = pd.read_parquet(path)
     subject = frame["subject"].fillna("").str.lower()
@@ -31,8 +35,8 @@ def load_corpus(path: Path) -> list[tuple[Circular, str]]:
     )
     return [
         (
-            Circular(row.circular_number, (row.subject or "")[:MAX_TITLE],
-                     date.fromisoformat(str(row.issue_date)[:10]), row.source_url or ""),
+            Circular(row.circular_number, _text(row.subject)[:MAX_TITLE],
+                     date.fromisoformat(str(row.issue_date)[:10]), _text(row.source_url)),
             row.text,
         )
         for row in frame[keep].itertuples()

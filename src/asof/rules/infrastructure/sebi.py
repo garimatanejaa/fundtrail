@@ -13,7 +13,8 @@ HOST = "https://www.sebi.gov.in/"
 TITLE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
 ISSUED = re.compile(r"class=['\"]date_value['\"]>\s*<h5>\s*([A-Z][a-z]{2} \d{1,2}, \d{4})")
 NUMBER = re.compile(r"Circular No\.:\s*</span>\s*<span>\s*([^<]+?)\s*</span>")
-PDF = re.compile(r"https://www\.sebi\.gov\.in/sebi_data/attachdocs/[^'\"\s<>]+?\.pdf", re.I)
+# Older pages link the PDF without the host.
+PDF = re.compile(r"(?:https://www\.sebi\.gov\.in|(?<=['\"=]))(/sebi_data/attachdocs/[^'\"\s<>]+?\.pdf)", re.I)
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,7 @@ def parse_circular_page(html: str, url: str) -> CircularPage:
         title=" ".join(html_text.unescape(title.group(1)).split()),
         issued_on=datetime.strptime(issued.group(1), "%b %d, %Y").date(),
         url=url,
-        pdf_url=pdf.group(0),
+        pdf_url=HOST + pdf.group(1).lstrip("/"),
     )
 
 

@@ -88,6 +88,7 @@ Rules, Portfolio and Research have `domain`, `application` and `infrastructure` 
 
 - Base: Hugging Face dataset `opnsrcntrbtrian/sebi-circulars` (listed as CC BY 4.0), pinned to one revision, filtered to mutual funds.
 - It has no effective dates for these circulars, so the issue date is used.
+- Issue date is not the date a rule takes effect: some circulars start months later or are deferred by an addendum. Date-aware search must read effective dates from the circular text.
 - Newer circulars: fetched from sebi.gov.in page links, or uploaded as PDFs.
 - PDF upload of circulars: command line first, then a button in the web UI. Local only; the hosted demo accepts no uploads.
 

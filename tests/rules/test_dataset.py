@@ -14,3 +14,12 @@ def test_keeps_only_mutual_fund_circulars(tmp_path):
     loaded = load_corpus(tmp_path / "c.parquet")
     assert [c.number for c, _ in loaded] == ["A", "B"]
     assert loaded[0][0].issued_on == date(2024, 1, 31)
+
+
+def test_missing_link_and_subject_become_empty_text(tmp_path):
+    frame = pd.DataFrame({"circular_number": ["A"], "issuing_department": ["IMD"],
+                          "subject": [None], "issue_date": ["2024-01-31"],
+                          "source_url": [float("nan")], "text": ["1. X"]})
+    frame.to_parquet(tmp_path / "c.parquet")
+    circular, _ = load_corpus(tmp_path / "c.parquet")[0]
+    assert (circular.url, circular.title) == ("", "")

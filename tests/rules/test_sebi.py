@@ -61,3 +61,13 @@ def test_listed_url_with_missing_pdf_is_downloaded_again(tmp_path):
     for pdf in (tmp_path / "pdfs").iterdir():
         pdf.unlink()
     assert fetch(*args, get=get, delay=0) == 1
+
+
+def test_relative_pdf_link_is_made_absolute():
+    page = parse_circular_page(HTML.replace("https://www.sebi.gov.in/sebi_data", "/sebi_data"), URL)
+    assert page.pdf_url == "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1.pdf"
+
+
+def test_pdf_link_on_another_host_is_ignored():
+    with pytest.raises(ValueError):
+        parse_circular_page(HTML.replace("www.sebi.gov.in/sebi_data", "example.test/sebi_data"), URL)
