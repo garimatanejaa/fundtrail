@@ -597,16 +597,25 @@ relations:
 - source: SEBI/HO/IMD/IMD-PoD-2/P/CIR/2023/142
   kind: replaces
   target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/74
-  clauses: []
-  evidence: 'dataset lineage: amends; fill in clauses before checking'
+  clauses:
+  - FILL IN
+  evidence: 'CHECK: dataset lineage says amends; name the clauses'
   checked: false
 - source: SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/91
   kind: starts
   target: SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/91
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2025-06-30
-  evidence: For RTAs, other than those servicing more than 2 crore folios, the above framework is applicable with
-    effect from June 30, 2025
+  evidence: 'CHECK: may cover part of this or another circular: For RTAs, other than those servicing more than 2
+    crore folios, the above framework is applicable with effect from June 30, 2025'
+  checked: false
+- source: HO/24/13/11(1)2026-IMD-POD-1/I/7602/2026
+  kind: starts
+  target: HO/24/13/11(1)2026-IMD-POD-1/I/7602/2026
+  clauses: []
+  date: 2026-04-01
+  evidence: This Master Circular shall come into force with effect from April 01, 2026
   checked: false
 - source: SEBI/HO/OIAE/OIAE_IAD-3/P/CIR/2026/12676
   kind: starts
@@ -618,30 +627,38 @@ relations:
 - source: HO/(92)2026-IMD-POD-2/I/7885/2026
   kind: starts
   target: HO/(92)2026-IMD-POD-2/I/7885/2026
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2026-07-15
-  evidence: 1 of the master circular shall now come into effect from July 15, 2026
+  evidence: 'CHECK: may cover part of this or another circular: 1 of the master circular shall now come into effect
+    from July 15, 2026'
   checked: false
 - source: HO/(92)2026-IMD-POD-2/I/6961/2026
   kind: starts
   target: HO/(92)2026-IMD-POD-2/I/6961/2026
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2026-04-01
-  evidence: LAD-NRO/GN/2026/294 dated January 14, 2026 to come into force from April 01, 2026
+  evidence: 'CHECK: may cover part of this or another circular: LAD-NRO/GN/2026/294 dated January 14, 2026 to come
+    into force from April 01, 2026'
   checked: false
 - source: HO/24/12/12(5)2026-IMD-SEC-1/I/6373/2026
   kind: starts
   target: HO/24/12/12(5)2026-IMD-SEC-1/I/6373/2026
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2026-04-30
-  evidence: The circular will come into effect from April 30, 2026
+  evidence: 'CHECK: may cover part of this or another circular: The circular will come into effect from April 30,
+    2026'
   checked: false
 - source: HO/(68)2026-IMD-POD-2/I/5780/2026
   kind: starts
   target: HO/(68)2026-IMD-POD-2/I/5780/2026
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2026-04-01
-  evidence: LAD-NRO/GN/2026/294 dated January 14, 2026 to come into force from April 01, 2026
+  evidence: 'CHECK: may cover part of this or another circular: LAD-NRO/GN/2026/294 dated January 14, 2026 to come
+    into force from April 01, 2026'
   checked: false
 - source: SEBI/HO/IMD/PoD2/P/CIR/2025/56
   kind: starts
@@ -655,7 +672,7 @@ relations:
   target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2025/36
   clauses: []
   date: 2025-04-01
-  evidence: The said amendments shall be applicable from April 01, 2025
+  evidence: This circular shall come into effect from April 1, 2025
   checked: false
 - source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2025/26
   kind: starts
@@ -669,7 +686,7 @@ relations:
   target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2025/23
   clauses: []
   date: 2025-04-01
-  evidence: The said amendments shall be applicable from April 01, 2025
+  evidence: This circular shall come into effect from April 1, 2025
   checked: false
 - source: SEBI/HO/IMD/PoD2/P/CIR/2024/183
   kind: starts
@@ -688,17 +705,18 @@ relations:
 - source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2024/144
   kind: starts
   target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2024/144
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2024-11-01
-  evidence: The amendments notified through the notification dated November 24, 2022 shall be applicable from November
-    01, 2024
+  evidence: 'CHECK: may cover part of this or another circular: The amendments notified through the notification
+    dated November 24, 2022 shall be applicable from November 01, 2024'
   checked: false
 - source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2024/35
   kind: starts
   target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2024/35
   clauses: []
   date: 2024-10-01
-  evidence: The above provision shall be applicable from October 01, 2024
+  evidence: This circular shall come into effect from October 01, 2024
   checked: false
 - source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2024/32
   kind: starts
@@ -710,17 +728,20 @@ relations:
 - source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/133
   kind: starts
   target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/133
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2023-10-01
-  evidence: The standard ToR specified by APMI shall be applicable with effect from October 01, 2023
+  evidence: 'CHECK: may cover part of this or another circular: The standard ToR specified by APMI shall be applicable
+    with effect from October 01, 2023'
   checked: false
 - source: SEBI/HO/IMD/IMD-PoD-2/P/CIR/2023/118
   kind: starts
   target: SEBI/HO/IMD/IMD-PoD-2/P/CIR/2023/118
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2023-08-01
-  evidence: Applicability All provisions except paragraph 3 (A) of this circular shall come into force with effect
-    from August 1, 2023
+  evidence: 'CHECK: may cover part of this or another circular: Applicability All provisions except paragraph 3
+    (A) of this circular shall come into force with effect from August 1, 2023'
   checked: false
 - source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/117
   kind: starts
@@ -746,10 +767,11 @@ relations:
 - source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/046
   kind: starts
   target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/046
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2023-10-01
-  evidence: Based on feedback received from stakeholders, it has been decided that the guidelines annexed with this
-    circular shall be effective from October 01, 2023
+  evidence: 'CHECK: may cover part of this or another circular: Based on feedback received from stakeholders, it
+    has been decided that the guidelines annexed with this circular shall be effective from October 01, 2023'
   checked: false
 - source: POD2/P/CIR/2023/48
   kind: starts
@@ -775,17 +797,21 @@ relations:
 - source: SEBI/HO/IMD/DOF2/P/CIR/2022/145
   kind: starts
   target: SEBI/HO/IMD/DOF2/P/CIR/2022/145
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2023-05-01
-  evidence: In this context, based on further feedback received from stakeholders, it has been decided that the
-    clause 2(IV)(A) of the circular shall be applicable with effect from May 01, 2023
+  evidence: 'CHECK: may cover part of this or another circular: In this context, based on further feedback received
+    from stakeholders, it has been decided that the clause 2(IV)(A) of the circular shall be applicable with effect
+    from May 01, 2023'
   checked: false
 - source: SEBI/HO/IMD/IMD-I/DOF1/P/CIR/2022/112
   kind: starts
   target: SEBI/HO/IMD/IMD-I/DOF1/P/CIR/2022/112
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2022-09-20
-  evidence: c) The circular shall come into effect from September 20, 2022
+  evidence: 'CHECK: may cover part of this or another circular: c) The circular shall come into effect from September
+    20, 2022'
   checked: false
 - source: SEBI/HO/IMD/FPI&C/CIR/P/2022/84
   kind: starts
@@ -797,16 +823,20 @@ relations:
 - source: SEBI/HO/IMD/IMD-I/DOF2/P/CIR/2022/81
   kind: starts
   target: SEBI/HO/IMD/IMD-I/DOF2/P/CIR/2022/81
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2022-07-15
-  evidence: 'Applicability: The provisions of this Circular shall come into force with effect from July 15, 2022'
+  evidence: 'CHECK: may cover part of this or another circular: Applicability: The provisions of this Circular shall
+    come into force with effect from July 15, 2022'
   checked: false
 - source: SEBI/HO/IMD/DOF2/P/CIR/2022/69
   kind: starts
   target: SEBI/HO/IMD/DOF2/P/CIR/2022/69
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2022-07-01
-  evidence: 'Applicability: The provisions of this Circular shall come into force with effect from July 01, 2022'
+  evidence: 'CHECK: may cover part of this or another circular: Applicability: The provisions of this Circular shall
+    come into force with effect from July 01, 2022'
   checked: false
 - source: SEBI/HO/IMD/FPI&C/CIR/P/2022/57
   kind: starts
@@ -818,24 +848,29 @@ relations:
 - source: SEBI/HO/IMD/IMD-POD-1/P/CIR/2023/38
   kind: starts
   target: SEBI/HO/IMD/IMD-POD-1/P/CIR/2023/38
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2023-04-01
-  evidence: 7 of this Master Circular shall be applicable with effect from April 01, 2023
+  evidence: 'CHECK: may cover part of this or another circular: 7 of this Master Circular shall be applicable with
+    effect from April 01, 2023'
   checked: false
 - source: SEBI/HO/IMD/IMD-I/PoD1/P/CIR/2023/125
   kind: starts
   target: SEBI/HO/IMD/IMD-I/PoD1/P/CIR/2023/125
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2024-10-01
-  evidence: This requirement shall be applicable with effect from October 01, 2024
+  evidence: 'CHECK: may cover part of this or another circular: This requirement shall be applicable with effect
+    from October 01, 2024'
   checked: false
 - source: DOF3/P/CIR/2022/39
   kind: starts
   target: DOF3/P/CIR/2022/39
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2022-07-01
-  evidence: The above mentioned norms shall be applicable to main portfolio only and not to segregated portfolio(s),
-    if any and shall be effective from July 01, 2022
+  evidence: 'CHECK: may cover part of this or another circular: The above mentioned norms shall be applicable to
+    main portfolio only and not to segregated portfolio(s), if any and shall be effective from July 01, 2022'
   checked: false
 - source: PoD-1/P/CIR/2024/163
   kind: starts
@@ -854,33 +889,38 @@ relations:
 - source: DOF5/P/CIR/2022/41
   kind: starts
   target: DOF5/P/CIR/2022/41
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2022-04-01
-  evidence: The provisions of the said Circulars were to come into effect from April 01, 2022
+  evidence: 'CHECK: may cover part of this or another circular: The provisions of the said Circulars were to come
+    into effect from April 01, 2022'
   checked: false
 - source: DOF1/P/CIR/2022/132
   kind: starts
   target: DOF1/P/CIR/2022/132
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2023-04-01
-  evidence: Based on discussions with stakeholders, it has been decided that the provisions of this Circular shall
-    be applicable with effect from April 01, 2023
+  evidence: 'CHECK: may cover part of this or another circular: Based on discussions with stakeholders, it has been
+    decided that the provisions of this Circular shall be applicable with effect from April 01, 2023'
   checked: false
 - source: POD1/P/CIR/2023/47
   kind: starts
   target: POD1/P/CIR/2023/47
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2023-09-30
-  evidence: Based on representations received from the market participants, it has been decided that the provision
-    mentioned at para 4 of SEBI circular dated June 15, 2022 with regard to freezing of folios, shall come into
-    force with effect from September 30, 2023
+  evidence: 'CHECK: may cover part of this or another circular: Based on representations received from the market
+    participants, it has been decided that the provision mentioned at para 4 of SEBI circular dated June 15, 2022
+    with regard to freezing of folios, shall come into force with effect from September 30, 2023'
   checked: false
 - source: POD1/P/CIR/2023/160
   kind: starts
   target: POD1/P/CIR/2023/160
-  clauses: []
+  clauses:
+  - FILL IN
   date: 2024-01-01
-  evidence: Based on representations received from the market participants, it has been decided that the provision
-    mentioned at para 4 of SEBI Circular dated June 15, 2022 with regard to freezing of folios, shall come into
-    force with effect from January 01, 2024
+  evidence: 'CHECK: may cover part of this or another circular: Based on representations received from the market
+    participants, it has been decided that the provision mentioned at para 4 of SEBI Circular dated June 15, 2022
+    with regard to freezing of folios, shall come into force with effect from January 01, 2024'
   checked: false

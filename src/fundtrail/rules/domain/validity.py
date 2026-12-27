@@ -35,9 +35,15 @@ def validity(circular_number: str, clause_no: str, issued: dict[str, date],
         starts = [r for r in checked
                   if r.kind == "starts" and r.target == number and r.on
                   and (not r.clauses or (clause is not None and covers(r.clauses, clause)))]
-        # A clause-level date is more specific than a circular-level one.
-        starts.sort(key=lambda r: bool(r.clauses))
-        return starts[-1].on if starts else issued[number]
+        if not starts:
+            return issued[number]
+
+        def rank(r: Relation) -> tuple[int, date]:
+            # The most specific clause wins, then the circular that spoke last.
+            matched = [len(c) for c in r.clauses if clause is not None and covers((c,), clause)]
+            return max(matched, default=0), issued[r.source]
+
+        return max(starts, key=rank).on
 
     ends = [r.on or start(r.source, None) for r in checked
             if r.kind == "replaces" and r.target == circular_number

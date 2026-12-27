@@ -1,5 +1,7 @@
 from datetime import date
 
+import pytest
+
 from fundtrail.rules.domain.validity import Relation, Validity, validity
 
 ISSUED = {"OLD": date(2024, 1, 1), "NEW": date(2025, 1, 1), "ADD": date(2025, 2, 1)}
@@ -41,3 +43,16 @@ def test_replaced_before_it_started_is_never_in_force():
 def test_unchecked_relations_are_ignored():
     relations = [rel("replaces", "OLD", checked=False)]
     assert validity("OLD", "1", ISSUED, relations).effective_to is None
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_the_later_circular_wins_between_two_start_dates(order):
+    relations = [rel("starts", "OLD", "NEW", ("5",), date(2025, 6, 1)),
+                 rel("starts", "OLD", "ADD", ("5",), date(2025, 9, 1))][::order]
+    assert validity("OLD", "5", ISSUED, relations).effective_from == date(2025, 9, 1)
+
+
+def test_a_more_specific_start_date_wins():
+    relations = [rel("starts", "OLD", "NEW", ("5.9.1",), date(2025, 6, 1)),
+                 rel("starts", "OLD", "ADD", ("5",), date(2025, 9, 1))]
+    assert validity("OLD", "5.9.1", ISSUED, relations).effective_from == date(2025, 6, 1)

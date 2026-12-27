@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
-from fundtrail.rules.application.propose import propose, write_proposals
+from fundtrail.rules.application.propose import propose, unreplaced, write_proposals
 from fundtrail.rules.application.relations import apply_relations, load_relations
 from fundtrail.rules.application.search import search
 from fundtrail.rules.domain.clause import Circular
@@ -122,3 +122,8 @@ def write_relation_proposals() -> None:
     found = propose(circulars, load_lineage(DATASET_DIR / "lineage.parquet"))
     write_proposals(found, PROPOSED)
     print(f"{len(found)} candidates written to {PROPOSED}")
+    gaps = unreplaced([c for c, _ in circulars], found)
+    print(f"{len(gaps)} older circulars have nothing replacing them; check the latest master"
+          " circular's list of rescinded circulars:")
+    for c in gaps:
+        print(f"  {c.issued_on}  {c.number}  {' '.join(c.title.split())[:70]}")
