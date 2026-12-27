@@ -1,3 +1,4 @@
+import shutil
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -19,7 +20,8 @@ def download(dest: Path) -> None:
         if target.exists():
             continue
         partial = target.with_suffix(".part")
-        urllib.request.urlretrieve(f"{BASE}/{file}", partial)
+        with urllib.request.urlopen(f"{BASE}/{file}", timeout=60) as reply, partial.open("wb") as out:
+            shutil.copyfileobj(reply, out)
         partial.replace(target)
 
 

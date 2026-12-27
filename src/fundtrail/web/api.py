@@ -1,4 +1,5 @@
 """HTTP API. Every front end goes through this, so they all show the same answers."""
+import hmac
 import logging
 from datetime import date
 
@@ -26,8 +27,16 @@ class Search(Question):
     k: int = Field(8, ge=1, le=20)
 
 
-def create_app(store, embedder, relations, model=None, cache=None) -> FastAPI:
+def create_app(store, embedder, relations, model=None, cache=None, token: str | None = None) -> FastAPI:
     app = FastAPI(title="FundTrail")
+    if token:
+        @app.middleware("http")
+        async def only_the_app(request, call_next):
+            sent = request.headers.get("x-fundtrail-token", "")
+            if not hmac.compare_digest(sent.encode(), token.encode()):
+                return JSONResponse(status_code=401, content={"detail": "Not the FundTrail app."})
+            return await call_next(request)
+
     # A web page on another site cannot reach this by pointing its name at 127.0.0.1.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.state.cache = cache

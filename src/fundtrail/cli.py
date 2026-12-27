@@ -1,5 +1,6 @@
 import argparse
 import getpass
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -47,6 +48,7 @@ def main() -> None:
     score = commands.add_parser("evaluate", help="measure retrieval on a golden set")
     score.add_argument("--set", choices=["own", "dataset"], default="own")
     commands.add_parser("serve", help="run the web API on this machine")
+    commands.add_parser("backend", help="what the Mac app runs; prints JSON events")
     relations = commands.add_parser("relations", help="rule replacement history")
     relations.add_argument("action", choices=["apply", "propose"])
     statement = commands.add_parser("xray", help="analyse your statement, on this machine only")
@@ -76,6 +78,8 @@ def main() -> None:
         sub.add_argument("--years", type=int, default=3, choices=range(1, 11), metavar="1-10")
     args = parser.parse_args()
 
+    if args.command == "backend":
+        sys.exit(run_backend())
     if args.command == "research":
         from fundtrail.research import command
         from fundtrail.research.infrastructure.cache import Cache
@@ -154,6 +158,15 @@ def main() -> None:
                   f"  superseded-in-top10 {report.superseded_any:.2f}")
 
 
+def run_backend() -> int:
+    from fundtrail import backend
+    from fundtrail.research.infrastructure.cache import Cache
+
+    env = load_env()
+    return backend.run(ClauseStore(database()), NomicEmbedder(), gather_circulars, RELATIONS, env,
+                       cache=Cache(database()))
+
+
 def serve(store: ClauseStore, embedder: NomicEmbedder) -> None:
     import uvicorn
 
@@ -182,7 +195,8 @@ def answer_question(model, question, as_of, store, embedder) -> None:
         print(f"WARNING: answer {warning}")
 
 
-def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
+def gather_circulars() -> list[tuple[Circular, str]]:
+    """The dataset and any PDFs added by hand."""
     download(dataset_dir())
     # Manifest entries come last, so they win over the dataset.
     circulars = load_corpus(dataset_dir() / "corpus.parquet")
@@ -191,8 +205,13 @@ def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
         if not (pdf_dir() / name).exists():
             raise SystemExit(f"{circular.number}: missing {pdf_dir() / name}; run fetch or add it again")
         if circular.number in held:
-            print(f"note: {circular.number} from {manifest()} replaces the dataset text")
+            print(f"note: {circular.number} from {manifest()} replaces the dataset text", file=sys.stderr)
         circulars.append((circular, extract_text(pdf_dir() / name)))
+    return circulars
+
+
+def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
+    circulars = gather_circulars()
     for position, (circular, text) in enumerate(circulars, start=1):
         count = ingest_circular(circular, text, store, embedder)
         print(f"[{position}/{len(circulars)}] {circular.number}: {count} clauses", flush=True)
