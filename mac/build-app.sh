@@ -21,7 +21,7 @@ if [ ! -f "$UV_TAR" ]; then
 fi
 echo "$UV_SHA256  $UV_TAR" | shasum -a 256 -c -
 tar -xzf "$UV_TAR" -C "$RESOURCES" --strip-components 1 uv-aarch64-apple-darwin/uv
-cp uv-LICENSE-MIT "$RESOURCES/"
+cp uv-LICENSE-MIT AppIcon.icns "$RESOURCES/"
 uv build --wheel --out-dir "$RESOURCES" ..
 rm -f "$RESOURCES/.gitignore"
 uv export --project .. --frozen --no-dev --no-emit-project --quiet --output-file "$RESOURCES/requirements.txt"
@@ -31,6 +31,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>FundTrail</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIdentifier</key><string>local.fundtrail</string>
   <key>CFBundleExecutable</key><string>FundTrail</string>
   <key>CFBundlePackageType</key><string>APPL</string>

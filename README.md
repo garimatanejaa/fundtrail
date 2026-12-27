@@ -1,3 +1,5 @@
+<img src="docs/logo.png" width="96" alt="FundTrail logo">
+
 # FundTrail
 
 A Mac app for Indian mutual funds and stocks.
