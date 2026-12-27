@@ -3,7 +3,9 @@ import os
 from datetime import date
 from pathlib import Path
 
+from asof.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from asof.rules.application.ingest import add_pdf, ingest_circular, read_manifest
+from asof.rules.application.search import search
 from asof.rules.domain.clause import Circular
 from asof.rules.infrastructure.dataset import download, load_corpus
 from asof.rules.infrastructure.embeddings import NomicEmbedder
@@ -16,6 +18,7 @@ MANIFEST = Path("data/manifest.csv")
 PDF_DIR = Path("data/pdfs")
 DATASET_DIR = Path("data/dataset")
 URLS = Path("data/urls.txt")
+GOLDEN = Path("evals/golden.yaml")
 
 
 def main() -> None:
@@ -30,6 +33,12 @@ def main() -> None:
     add.add_argument("--replace", action="store_true")
     commands.add_parser("ingest", help="load the dataset and the manifest PDFs")
     commands.add_parser("fetch", help="download the circulars listed in data/urls.txt")
+    find = commands.add_parser("search", help="search clauses")
+    find.add_argument("question")
+    find.add_argument("--as-of", type=date.fromisoformat, default=date.today())
+    find.add_argument("-k", type=int, default=5)
+    score = commands.add_parser("evaluate", help="measure retrieval on a golden set")
+    score.add_argument("--set", choices=["own", "dataset"], default="own")
     args = parser.parse_args()
 
     if args.command == "fetch":
@@ -48,6 +57,18 @@ def main() -> None:
         print(f"{circular.number}: {count} clauses")
     elif args.command == "ingest":
         ingest(store, embedder)
+    elif args.command == "search":
+        for hit in search(args.question, args.as_of, args.k, store, embedder):
+            print(f"{hit.score:.3f}  {hit.circular_number}  clause {hit.clause_no}")
+            print(f"       {' '.join(hit.text.split())[:200]}")
+    elif args.command == "evaluate":
+        if args.set == "own":
+            items = load_golden(GOLDEN)
+        else:
+            items = load_dataset_golden(DATASET_DIR / "golden_v7.parquet", store.exists)
+        report = evaluate(items, lambda q, d, k: search(q, d, k, store, embedder), store.exists)
+        print(f"questions {len(items)}  hit@10 {report.hit_rate:.2f}  MRR {report.mrr:.2f}"
+              f"  superseded-top1 {report.superseded_top1:.2f}")
 
 
 def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
