@@ -2,6 +2,12 @@
 # See data/relations.proposed.yaml for candidates.
 reviewed: []
 relations:
+- source: SEBI/IMD/MC No.3/10554/2012
+  kind: replaces
+  target: SEBI/IMD/MC No.1/189241/2010
+  clauses: []
+  evidence: 2012 master compiles all circulars operational on its date; no explicit supersedes sentence
+  checked: true
 - source: CIR/IMD/DF/14/2013
   kind: replaces
   target: SEBI/IMD/MC No.3/10554/2012

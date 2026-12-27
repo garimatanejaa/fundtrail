@@ -49,14 +49,20 @@ dataset questions do. It does not show how often search returns an old rule.
 
 ## Date-aware search
 
-Measured 2026-12-27 with 9 reviewed relations (master circular replacements and one start date).
+Measured 2026-12-27 with 10 reviewed relations (master circular replacements and one start date).
 
 | Question set | Search | hit@10 | MRR | Superseded clause in top 10 |
 |---|---|---|---|---|
 | Own, clause level (30) | plain | 0.67 | 0.37 | 0.87 |
-| Own, clause level (30) | date-aware | 0.87 | 0.62 | 0.22 |
+| Own, clause level (30) | date-aware | 0.87 | 0.66 | 0.22 |
 | Dataset, circular level (51) | plain | 0.80 | 0.51 | 0.60 |
 | Dataset, circular level (51) | date-aware | 0.71 | 0.57 | 0.20 |
+| Dataset, expected circular still in force (40) | plain | 0.82 | 0.59 | |
+| Dataset, expected circular still in force (40) | date-aware | 0.88 | 0.70 | |
 
 The relations were chosen after the own questions were written, so read the own-set gain with care.
-A held-out set is still to be written. The 2010 master circular is not yet marked as replaced.
+A held-out set is still to be written.
+
+Why dataset hit@10 falls on all 51: eight questions are dated today but expect only a circular that
+has since been replaced, so date-aware search does not return it. Three other questions improve.
+The 40-question rows leave out the eleven whose expected circulars are all replaced.
