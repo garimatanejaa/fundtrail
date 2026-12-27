@@ -13,7 +13,7 @@ class FakeStore:
     def __init__(self):
         self.saved = []
 
-    def save(self, circular, clauses, embeddings):
+    def save(self, circular, clauses, embeddings, fingerprint=""):
         self.saved.append((circular, clauses, embeddings))
 
     def exists(self, number, clause_no=None):

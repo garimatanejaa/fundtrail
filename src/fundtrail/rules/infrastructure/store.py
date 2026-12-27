@@ -14,7 +14,8 @@ create table if not exists circulars (
     number text primary key,
     title text not null,
     issued_on text not null,
-    url text not null
+    url text not null,
+    fingerprint text not null default ''
 );
 create table if not exists clauses (
     circular_number text not null references circulars,
@@ -51,14 +52,20 @@ class ClauseStore:
         with connect(self._path) as conn:
             conn.execute("pragma journal_mode = wal")  # readers carry on while one writes
             conn.executescript(SCHEMA)
+            columns = {row[1] for row in conn.execute("pragma table_info(circulars)")}
+            if "fingerprint" not in columns:
+                conn.execute("alter table circulars add column fingerprint text not null default ''")
+            conn.execute("pragma user_version = 1")  # for later changes of layout
 
-    def save(self, circular: Circular, clauses: list[Clause], embeddings: list[list[float]]) -> None:
+    def save(self, circular: Circular, clauses: list[Clause], embeddings: list[list[float]],
+             fingerprint: str = "") -> None:
         with connect(self._path) as conn:
             issued_on = circular.issued_on.isoformat()
             conn.execute(
-                "insert into circulars values (?, ?, ?, ?) on conflict (number) do update"
-                " set title = excluded.title, issued_on = excluded.issued_on, url = excluded.url",
-                (circular.number, circular.title, issued_on, circular.url),
+                "insert into circulars values (?, ?, ?, ?, ?) on conflict (number) do update"
+                " set title = excluded.title, issued_on = excluded.issued_on, url = excluded.url,"
+                " fingerprint = excluded.fingerprint",
+                (circular.number, circular.title, issued_on, circular.url, fingerprint),
             )
             conn.execute("delete from clauses where circular_number = ?", (circular.number,))
             conn.executemany(
@@ -93,6 +100,13 @@ class ClauseStore:
             SearchHit(rows[i][0], rows[i][1], rows[i][2], float(scores[i]), bool(rows[i][3]))
             for i in best[:k]
         ]
+
+    def fingerprint(self, circular_number: str) -> str | None:
+        """What the stored clauses were built from, or None when the circular is not stored."""
+        with connect(self._path) as conn:
+            row = conn.execute(
+                "select fingerprint from circulars where number = ?", (circular_number,)).fetchone()
+        return row[0] if row else None
 
     def circulars(self, numbers: list[str]) -> dict[str, tuple[str, date, str]]:
         with connect(self._path) as conn:

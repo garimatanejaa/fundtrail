@@ -12,6 +12,12 @@ def test_everything_written_stays_under_the_chosen_folder(monkeypatch, tmp_path)
         assert path.is_relative_to(home)
 
 
+def test_each_dataset_version_has_its_own_folder():
+    from fundtrail.rules.infrastructure.dataset import REVISION
+
+    assert config.dataset_dir().name == REVISION[:12]
+
+
 def test_the_default_folder_is_in_application_support(monkeypatch):
     monkeypatch.delenv("FUNDTRAIL_HOME", raising=False)
     assert config.home() == Path.home() / "Library" / "Application Support" / "FundTrail"

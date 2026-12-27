@@ -2,7 +2,8 @@ import Foundation
 import Security
 
 public protocol SecretStore: Sendable {
-    func read() -> String
+    /// Empty when nothing is saved; throws when something may be saved but cannot be read.
+    func read() throws -> String
     func write(_ secret: String) throws
 }
 
@@ -15,21 +16,31 @@ public struct Keychain: SecretStore {
 
     public init() {}
 
-    public func read() -> String {
+    public func read() throws -> String {
         var query = item
         query[kSecReturnData as String] = true
         var found: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess,
-              let data = found as? Data else { return "" }
+        let status = SecItemCopyMatching(query as CFDictionary, &found)
+        if status == errSecItemNotFound { return "" }
+        guard status == errSecSuccess, let data = found as? Data else {
+            throw ApiError.message("The saved key could not be read from the Keychain (\(status)).")
+        }
         return String(decoding: data, as: UTF8.self)
     }
 
+    /// Changes the item in place, so a failure leaves the old key as it was.
     public func write(_ secret: String) throws {
-        SecItemDelete(item as CFDictionary)
-        guard !secret.isEmpty else { return }
-        var add = item
-        add[kSecValueData as String] = Data(secret.utf8)
-        let status = SecItemAdd(add as CFDictionary, nil)
+        var status: OSStatus
+        if secret.isEmpty {
+            status = SecItemDelete(item as CFDictionary)
+            if status == errSecItemNotFound { status = errSecSuccess }
+        } else {
+            let value = [kSecValueData as String: Data(secret.utf8)]
+            status = SecItemUpdate(item as CFDictionary, value as CFDictionary)
+            if status == errSecItemNotFound {
+                status = SecItemAdd(item.merging(value) { _, new in new } as CFDictionary, nil)
+            }
+        }
         guard status == errSecSuccess else {
             throw ApiError.message("The key could not be saved in the Keychain (\(status)).")
         }
@@ -41,6 +52,8 @@ public struct ModelSettings: Equatable, Sendable {
     public var url: String
     public var model: String
     public var key: String
+    /// A key may be saved that we were not allowed to read, so a blank field must not erase it.
+    public var keyUnreadable = false
 
     public init(url: String = "", model: String = "", key: String = "") {
         self.url = url
@@ -54,12 +67,14 @@ public struct ModelSettings: Equatable, Sendable {
     }
 
     public static func load(from defaults: UserDefaults = .standard, secrets: SecretStore = Keychain()) -> ModelSettings {
-        ModelSettings(url: defaults.string(forKey: "modelAddress") ?? "",
-                      model: defaults.string(forKey: "modelName") ?? "", key: secrets.read())
+        var settings = ModelSettings(url: defaults.string(forKey: "modelAddress") ?? "",
+                                     model: defaults.string(forKey: "modelName") ?? "")
+        do { settings.key = try secrets.read() } catch { settings.keyUnreadable = true }
+        return settings
     }
 
     public func save(to defaults: UserDefaults = .standard, secrets: SecretStore = Keychain()) throws {
-        try secrets.write(key)
+        if !(keyUnreadable && key.isEmpty) { try secrets.write(key) }
         defaults.set(url, forKey: "modelAddress")
         defaults.set(model, forKey: "modelName")
     }

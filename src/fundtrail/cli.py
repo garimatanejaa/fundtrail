@@ -107,8 +107,8 @@ def main() -> None:
         if not urls().exists():
             raise SystemExit(f"list SEBI circular page URLs in {urls()} first")
         lines = (line.strip() for line in urls().read_text().splitlines())
-        urls = [line for line in lines if line and not line.startswith("#")]
-        print(f"downloaded {fetch(urls, manifest(), pdf_dir())} new circulars")
+        pages = [line for line in lines if line and not line.startswith("#")]
+        print(f"downloaded {fetch(pages, manifest(), pdf_dir())} new circulars")
         return
 
     model = chat_model(load_env()) if args.command == "ask" else None

@@ -1,10 +1,13 @@
 import csv
+import hashlib
+import json
 import re
 import shutil
 from datetime import date
 from pathlib import Path
 
 from fundtrail.rules.domain.clause import Circular, Clause, split_clauses
+from fundtrail.rules.infrastructure.embeddings import MODEL
 from fundtrail.rules.infrastructure.pdf import extract_text
 
 HEADER = ["circular_number", "title", "issued_on", "url", "file"]
@@ -15,8 +18,14 @@ def ingest_circular(circular: Circular, text: str, store, embedder) -> int:
     if not clauses:
         raise ValueError(f"{circular.number}: no numbered clauses found")
     embeddings = embedder.embed_documents([_embedded_text(c) for c in clauses])
-    store.save(circular, clauses, embeddings)
+    store.save(circular, clauses, embeddings, fingerprint(text))
     return len(clauses)
+
+
+def fingerprint(text: str) -> str:
+    """Changes when the text, the way it is split or the search model changes."""
+    clauses = [[c.clause_no, _embedded_text(c)] for c in split_clauses(text)]
+    return hashlib.sha256(json.dumps([MODEL, clauses]).encode()).hexdigest()
 
 
 def _embedded_text(clause: Clause) -> str:

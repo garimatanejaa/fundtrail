@@ -17,7 +17,9 @@ def database() -> Path:
 
 
 def dataset_dir() -> Path:
-    return home() / "dataset"
+    from fundtrail.rules.infrastructure.dataset import REVISION  # pandas is slow to import
+
+    return home() / "dataset" / REVISION[:12]  # a new version is downloaded beside the old one
 
 
 def pdf_dir() -> Path:

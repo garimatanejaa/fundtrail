@@ -13,7 +13,7 @@ from collections.abc import Callable
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from fundtrail.rules.application.ingest import ingest_circular
+from fundtrail.rules.application.ingest import fingerprint, ingest_circular
 from fundtrail.rules.application.relations import apply_relations, load_relations
 
 Emit = Callable[[dict], None]
@@ -30,7 +30,8 @@ def setup(store, embedder, corpus: Callable, relations: Path, emit: Emit) -> Non
     circulars = corpus()
     store.create_schema()
     for position, (circular, text) in enumerate(circulars, start=1):
-        if not store.exists(circular.number):  # a circular is saved whole or not at all
+        # A circular is saved whole or not at all; a newer app may split it differently.
+        if store.fingerprint(circular.number) != fingerprint(text):
             ingest_circular(circular, text, store, embedder)
         step("index", position, len(circulars))
     apply_relations(store, *load_relations(relations))

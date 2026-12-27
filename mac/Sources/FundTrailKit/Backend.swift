@@ -62,9 +62,16 @@ public struct Install: Sendable {
         (try? String(contentsOf: resources.appending(path: "version"), encoding: .utf8)) ?? ""
     }
 
-    /// True on first launch and after the app has been replaced by a different one.
+    /// True on first launch, after the app has been replaced by a different one, and after a
+    /// build that did not finish.
     var needsEnvironment: Bool {
         (try? String(contentsOf: marker, encoding: .utf8)) != version
+            || !FileManager.default.isExecutableFile(atPath: backend.executable.path)
+    }
+
+    /// Called before rebuilding, so a half-built environment is never taken for a finished one.
+    func markUnbuilt() {
+        try? FileManager.default.removeItem(at: marker)
     }
 
     func markBuilt() throws {
@@ -118,6 +125,7 @@ public struct Install: Sendable {
     private var process: Process?
     private var input: Pipe?
     private var run = 0
+    private var lock: Int32 = -1
 
     public init(install: Install) {
         self.install = install
@@ -149,15 +157,20 @@ public struct Install: Sendable {
                 state = .failed("This copy of FundTrail is incomplete. Build it with mac/build-app.sh.")
                 return
             }
+            guard try holdHomeFolder() else {
+                state = .failed("FundTrail is already open. Use that window, or quit it and press Retry.")
+                return
+            }
             let log = try openLog()
             defer { try? log.close() }
             if install.needsEnvironment {
+                install.markUnbuilt()
                 for (command, title) in zip(install.commands, Install.titles) {
                     state = .working(title, nil)
                     let status = try await finish(command, log: log)
                     guard this == run else { return }
                     guard status == 0 else {
-                        state = .failed("\(title) failed: \(lastLogLine())")
+                        state = .failed("\(title) failed: \(errorLine())\nCheck the internet connection and try again.")
                         return
                     }
                 }
@@ -265,6 +278,27 @@ public struct Install: Sendable {
                 continuation.finish()
             }
         }
+    }
+
+    /// Two copies would rebuild the same environment under each other. The lock is kept until
+    /// the app exits, and the system releases it even after a crash.
+    private func holdHomeFolder() throws -> Bool {
+        if lock >= 0 { return true }
+        try FileManager.default.createDirectory(at: install.home, withIntermediateDirectories: true)
+        let file = open(install.home.appending(path: "lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
+        guard file >= 0 else { throw ApiError.message("Cannot write to \(install.home.path).") }
+        guard flock(file, LOCK_EX | LOCK_NB) == 0 else {
+            close(file)
+            return false
+        }
+        lock = file
+        return true
+    }
+
+    private func errorLine() -> String {
+        let text = (try? String(contentsOf: install.log, encoding: .utf8)) ?? ""
+        return text.split(whereSeparator: \.isNewline).last { $0.hasPrefix("error:") }.map(String.init)
+            ?? lastLogLine()
     }
 
     private func openLog() throws -> FileHandle {

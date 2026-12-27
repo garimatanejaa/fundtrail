@@ -1,8 +1,10 @@
+import hashlib
 import io
 from datetime import date
 
 import pandas as pd
 
+from fundtrail.rules.infrastructure import dataset
 from fundtrail.rules.infrastructure.dataset import download, load_corpus, load_lineage
 
 
@@ -40,6 +42,8 @@ def test_a_stalled_download_times_out(monkeypatch, tmp_path):
         return io.BytesIO(b"data")
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    monkeypatch.setattr(dataset, "CHECKSUMS",
+                        {n: hashlib.sha256(b"data").hexdigest() for n in dataset.CHECKSUMS})
     download(tmp_path)
     assert seen == [60, 60, 60]
     assert (tmp_path / "corpus.parquet").read_bytes() == b"data"

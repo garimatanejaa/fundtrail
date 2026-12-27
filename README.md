@@ -97,7 +97,8 @@ without one. Open **Settings** (⌘,), enter the details and press **Save**.
 | Any OpenAI-compatible provider | your key | its `/v1` address | a model that supports tools |
 | A local server such as Ollama | blank | `http://localhost:11434/v1` | a model that supports tools |
 
-The key is kept in your macOS Keychain. Paid models cost money per question. The answer cites
+The key is kept in your macOS Keychain. The app is not signed with an Apple Developer ID, so after
+an update macOS may ask you to allow it to read the key again. Paid models cost money per question. The answer cites
 circular and clause. Code then checks that every citation and percentage is in the retrieved text,
 and shows a warning if one is not.
 

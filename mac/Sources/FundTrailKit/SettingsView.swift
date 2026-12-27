@@ -15,6 +15,10 @@ public struct SettingsView: View {
             Text("Only the Ask button uses this. It sends your question and the matching clauses to the "
                  + "provider, which may charge for it. Another provider needs both an address and a model.")
                 .font(.caption).foregroundStyle(.secondary)
+            if settings.keyUnreadable {
+                Text("A saved key could not be read. Leave the field blank to keep it, or type it again.")
+                    .font(.caption).foregroundStyle(.orange)
+            }
             HStack {
                 Text(message).font(.caption)
                 Spacer()
