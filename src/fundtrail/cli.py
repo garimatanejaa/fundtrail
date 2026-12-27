@@ -3,7 +3,7 @@ import os
 from datetime import date
 from pathlib import Path
 
-from fundtrail.agent.llm import load_env, openrouter_model
+from fundtrail.agent.llm import chat_model, load_env
 from fundtrail.agent.rules_agent import ask
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
@@ -58,7 +58,7 @@ def main() -> None:
         print(f"downloaded {fetch(urls, MANIFEST, PDF_DIR)} new circulars")
         return
 
-    model = openrouter_model(load_env()) if args.command == "ask" else None
+    model = chat_model(load_env()) if args.command == "ask" else None
 
     store = ClauseStore(os.environ.get("DATABASE_URL", DATABASE_URL))
     store.create_schema()

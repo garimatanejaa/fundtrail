@@ -17,7 +17,7 @@ uv sync
 uv run fundtrail ingest        # downloads the dataset and the embedding model on first run
 uv run fundtrail search "maximum NFO period for an open ended scheme" --as-of 2021-06-01
 uv run fundtrail relations apply    # after editing data/relations.yaml
-uv run fundtrail ask "How long can an NFO stay open?"    # needs OPENROUTER_API_KEY in .env
+uv run fundtrail ask "How long can an NFO stay open?"    # needs a model, see below
 uv run fundtrail evaluate --set dataset   # or --set own (evals/golden.yaml)
 ```
 
@@ -50,8 +50,23 @@ dataset questions do. It does not show how often search returns an old rule.
 
 ## Asking questions
 
-`ask` sends your question and the retrieved clauses to a model on OpenRouter, which costs money
-per question. The answer cites circular and clause. Code then checks that every citation and
+`ask` sends your question and the retrieved clauses to a model. Set one up in a `.env` file.
+
+OpenRouter (default, Claude Opus 5.6 unless `FUNDTRAIL_MODEL` says otherwise):
+
+```
+OPENROUTER_API_KEY=your-key
+```
+
+Any other OpenAI-compatible provider, including a local server:
+
+```
+FUNDTRAIL_BASE_URL=http://localhost:11434/v1
+FUNDTRAIL_MODEL=name-of-a-model-that-supports-tools
+FUNDTRAIL_API_KEY=your-key   # leave out for a local server
+```
+
+Paid models cost money per question. The answer cites circular and clause. Code then checks that every citation and
 percentage is in the retrieved text, and prints a warning if one is not.
 
 ## Date-aware search

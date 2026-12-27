@@ -52,7 +52,7 @@ A was chosen by the author. Rules are built first, so B is what remains if time 
 
 - **Agent:** LangGraph. A router sends a question to the rules agent, the portfolio agent, the research agent, more than one of them, or an out-of-scope reply.
 - **Store:** Postgres with pgvector.
-- **LLM:** through OpenRouter. Claude Opus 5.6 by default, changed with `FUNDTRAIL_MODEL`. Routing arrives with the second agent.
+- **LLM:** any OpenAI-compatible endpoint. Claude Opus 5.6 through OpenRouter by default. Routing arrives with the second agent.
 - **Embeddings:** `nomic-embed-text`, run locally and in the hosted demo.
 - **API:** FastAPI. All logic sits behind it, so every front end shows the same answers.
 - **Web UI:** Streamlit, a client of the API. Used in the browser on a laptop.
