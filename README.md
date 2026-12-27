@@ -17,6 +17,7 @@ uv sync
 uv run fundtrail ingest        # downloads the dataset and the embedding model on first run
 uv run fundtrail search "maximum NFO period for an open ended scheme" --as-of 2021-06-01
 uv run fundtrail relations apply    # after editing data/relations.yaml
+uv run fundtrail ask "How long can an NFO stay open?"    # needs OPENROUTER_API_KEY in .env
 uv run fundtrail evaluate --set dataset   # or --set own (evals/golden.yaml)
 ```
 
@@ -46,6 +47,12 @@ Measured 2026-12-27 on 99 circulars (18,612 clauses).
 
 The last column counts only circulars a question explicitly marks as not to be cited, which few
 dataset questions do. It does not show how often search returns an old rule.
+
+## Asking questions
+
+`ask` sends your question and the retrieved clauses to a model on OpenRouter, which costs money
+per question. The answer cites circular and clause. Code then checks that every citation and
+percentage is in the retrieved text, and prints a warning if one is not.
 
 ## Date-aware search
 

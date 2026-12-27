@@ -3,6 +3,8 @@ import os
 from datetime import date
 from pathlib import Path
 
+from fundtrail.agent.llm import load_env, openrouter_model
+from fundtrail.agent.rules_agent import ask
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
 from fundtrail.rules.application.propose import propose, unreplaced, write_proposals
@@ -41,6 +43,9 @@ def main() -> None:
     find.add_argument("question")
     find.add_argument("--as-of", type=date.fromisoformat, default=date.today())
     find.add_argument("-k", type=int, default=5)
+    chat = commands.add_parser("ask", help="ask a rule question; uses a paid model")
+    chat.add_argument("question")
+    chat.add_argument("--as-of", type=date.fromisoformat, help="default: today, or a date in the question")
     score = commands.add_parser("evaluate", help="measure retrieval on a golden set")
     score.add_argument("--set", choices=["own", "dataset"], default="own")
     relations = commands.add_parser("relations", help="rule replacement history")
@@ -52,6 +57,8 @@ def main() -> None:
         urls = [line for line in lines if line and not line.startswith("#")]
         print(f"downloaded {fetch(urls, MANIFEST, PDF_DIR)} new circulars")
         return
+
+    model = openrouter_model(load_env()) if args.command == "ask" else None
 
     store = ClauseStore(os.environ.get("DATABASE_URL", DATABASE_URL))
     store.create_schema()
@@ -80,6 +87,8 @@ def main() -> None:
             note = "" if hit.checked else "  (history not checked)"
             print(f"{hit.score:.3f}  {hit.circular_number}  clause {hit.clause_no}{note}")
             print(f"       {' '.join(hit.text.split())[:200]}")
+    elif args.command == "ask":
+        answer_question(model, args.question, args.as_of, store, embedder)
     elif args.command == "evaluate":
         if args.set == "own":
             items = load_golden(GOLDEN)
@@ -92,6 +101,15 @@ def main() -> None:
             print(f"{mode}  questions {len(items)}  hit@10 {report.hit_rate:.2f}  MRR {report.mrr:.2f}"
                   f"  superseded-top1 {report.superseded_top1:.2f}"
                   f"  superseded-in-top10 {report.superseded_any:.2f}")
+
+
+def answer_question(model, question, as_of, store, embedder) -> None:
+    relations, _ = load_relations(RELATIONS)
+    answer = ask(model, lambda q, d: search(q, d, 8, store, embedder), relations, question,
+                 as_of or date.today(), fixed_date=as_of is not None)
+    print(answer.text)
+    for warning in answer.warnings:
+        print(f"WARNING: answer {warning}")
 
 
 def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:

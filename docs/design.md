@@ -19,11 +19,11 @@ Assumption: the target roles are AI or backend engineering.
 - A statement X-ray: XIRR, Regular-plan fee drag, fund overlap, estimated tax if sold today.
 - Every number comes from code, never from the LLM.
 - A web demo that a recruiter can try with sample data and no install. It also serves as the laptop version.
-- An iPhone app, built after the web demo.
+- A Mac app, built after the web demo.
 
 ## Non-goals
 
-- Several LLM providers or a model picker.
+- A model picker in the product.
 - Long-term memory, user accounts.
 - Demat holdings (stocks, ETFs) in the statement X-ray.
 - Circulars outside mutual funds.
@@ -52,11 +52,11 @@ A was chosen by the author. Rules are built first, so B is what remains if time 
 
 - **Agent:** LangGraph. A router sends a question to the rules agent, the portfolio agent, the research agent, more than one of them, or an out-of-scope reply.
 - **Store:** Postgres with pgvector.
-- **LLM:** Claude only. Opus 5.6 for answering and for linking rules, a cheaper model for routing.
+- **LLM:** through OpenRouter. Claude Opus 5.6 by default, changed with `FUNDTRAIL_MODEL`. Routing arrives with the second agent.
 - **Embeddings:** `nomic-embed-text`, run locally and in the hosted demo.
 - **API:** FastAPI. All logic sits behind it, so every front end shows the same answers.
 - **Web UI:** Streamlit, a client of the API. Used in the browser on a laptop.
-- **iPhone app:** SwiftUI, a client of the same API: chat, citations, X-ray charts, statement picker. It holds no LLM key.
+- **Mac app:** SwiftUI, a client of the same API running on the same Mac: chat, citations, X-ray charts, statement picker. It holds no LLM key.
 
 ### Structure
 
@@ -98,7 +98,7 @@ Rules, Portfolio and Research have `domain`, `application` and `infrastructure` 
 - Overlap needs monthly portfolio disclosures from fund houses. Start with the funds in the sample statement.
 - The LLM sees only computed results and fund names.
 - The hosted demo offers synthetic sample statements only, with no upload. Real statements run locally.
-- The iPhone app sends a real statement only to the user's own backend on their laptop, over a secured local connection, never to the hosted one.
+- The Mac app sends a real statement only to the backend on the same Mac, never to the hosted one.
 
 ### Fund and stock research
 
@@ -122,7 +122,7 @@ Rules, Portfolio and Research have `domain`, `application` and `infrastructure` 
 4. CAS parsing, XIRR, fee drag.
 5. Overlap and tax estimate.
 6. Fund and stock research: single fund or stock first, then rankings.
-7. iPhone app.
+7. Mac app.
 
 Optional, only if time is left and Go roles are a target: move NAV ingestion to a Go worker that writes the market data tables, which Python only reads. No Go API.
 
@@ -135,7 +135,7 @@ Each step leaves something that can be shown.
 - Current capital gains rules. Keep rates in dated configuration, not in code.
 - Whether an existing CAS parser fits, and its license.
 - Terms of use for NAV, stock price, index and portfolio disclosure data.
-- How to put the app on other people's iPhones. TestFlight needs a paid Apple Developer Program membership.
+- How to give the Mac app to other people. Signing and notarising need a paid Apple Developer Program membership.
 
 ## Left to the builder
 
