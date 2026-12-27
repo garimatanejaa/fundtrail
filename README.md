@@ -81,6 +81,20 @@ unless you pass `--equity ISIN` or `--debt ISIN`.
 **Overlap** takes the monthly portfolio files fund houses publish (`.xlsx` with "ISIN" and
 "% to net assets" columns, or `.csv`). For a workbook with many funds, add `:sheet name`.
 
+## Fund and stock research
+
+```bash
+uv run fundtrail research fund "parag parikh flexi direct growth"
+uv run fundtrail research stock RELIANCE --years 5
+uv run fundtrail research rank --category "flexi cap" --by risk
+uv run fundtrail research rank --index "nifty 50" --by drawdown
+```
+
+Return, yearly return, volatility, worst fall and one-year rolling returns, computed in code from
+AMFI and mfapi.in (funds) and Yahoo Finance adjusted prices (stocks). Downloads are kept in
+Postgres for 12 to 24 hours. Past figures only, no advice. The usage terms of these sources have
+not been checked; keep it to personal use until they are.
+
 ## Asking questions
 
 `ask` sends your question and the retrieved clauses to a model. Set one up in a `.env` file.

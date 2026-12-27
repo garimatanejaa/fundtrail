@@ -60,8 +60,35 @@ def main() -> None:
                                help=f"treat this fund as {kind} for tax")
     shared = commands.add_parser("overlap", help="compare fund portfolio files")
     shared.add_argument("files", nargs="+", help="monthly portfolio .xlsx or .csv, optionally file:sheet")
+    study = commands.add_parser("research", help="returns and risk of funds and stocks")
+    what = study.add_subparsers(dest="what", required=True)
+    one_fund = what.add_parser("fund", help="one mutual fund, by scheme code or name words")
+    one_fund.add_argument("query")
+    one_stock = what.add_parser("stock", help="one stock, by ticker (NSE unless .BO)")
+    one_stock.add_argument("query")
+    ranking = what.add_parser("rank", help="rank a fund category, an NSE index or tickers")
+    group = ranking.add_mutually_exclusive_group(required=True)
+    group.add_argument("--category", help='for example "flexi cap"')
+    group.add_argument("--index", help='for example "nifty 50"')
+    group.add_argument("--tickers", nargs="+")
+    ranking.add_argument("--by", default="cagr",
+                         choices=["cagr", "return", "volatility", "drawdown", "risk", "consistency"])
+    ranking.add_argument("--top", type=int, default=10)
+    for sub in (one_fund, one_stock, ranking):
+        sub.add_argument("--years", type=int, default=3, choices=range(1, 11), metavar="1-10")
     args = parser.parse_args()
 
+    if args.command == "research":
+        from fundtrail.research import command
+        from fundtrail.research.infrastructure.cache import Cache
+
+        cache = Cache(os.environ.get("DATABASE_URL", DATABASE_URL))
+        if args.what == "rank":
+            command.show_ranking(cache, args.by, args.years, args.top, args.category, args.index,
+                                 args.tickers)
+        else:
+            command.show_one(args.what, args.query, args.years, cache)
+        return
     if args.command == "overlap":
         from fundtrail.portfolio import command
 
