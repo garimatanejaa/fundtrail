@@ -3,3 +3,4 @@ data/dataset/
 .env
 .venv/
 __pycache__/
+data/statements/

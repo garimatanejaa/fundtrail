@@ -60,6 +60,18 @@ uv run streamlit run src/fundtrail/web/app.py --server.address localhost
 Open http://localhost:8501. Search needs no model key; the Ask button does. It runs on your
 machine only: there is no login or rate limit, so do not expose it to the internet.
 
+## Statement X-ray
+
+```bash
+uv run fundtrail xray path/to/statement.pdf      # add --no-fees to stay fully offline
+```
+
+Needs a detailed CAMS or KFintech consolidated account statement, from your first investment.
+It prints each fund's value and yearly return, and what the Direct plan would be worth for the
+same money. The statement is read on your machine and nothing is stored; name, PAN, email, address
+and folio numbers are dropped. To compare fees it asks mfapi.in for prices by scheme code, so
+that site can see which funds were looked up. Keep statements out of this repository.
+
 ## Asking questions
 
 `ask` sends your question and the retrieved clauses to a model. Set one up in a `.env` file.

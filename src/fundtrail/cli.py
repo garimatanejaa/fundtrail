@@ -1,4 +1,5 @@
 import argparse
+import getpass
 import os
 from datetime import date
 from pathlib import Path
@@ -50,7 +51,16 @@ def main() -> None:
     commands.add_parser("serve", help="run the web API on this machine")
     relations = commands.add_parser("relations", help="rule replacement history")
     relations.add_argument("action", choices=["apply", "propose"])
+    statement = commands.add_parser("xray", help="analyse your statement, on this machine only")
+    statement.add_argument("file", type=Path)
+    statement.add_argument("--no-fees", action="store_true", help="use no network at all")
     args = parser.parse_args()
+
+    if args.command == "xray":
+        from fundtrail.portfolio import command
+
+        command.run(args.file, getpass.getpass("Statement password: "), fees=not args.no_fees)
+        return
 
     if args.command == "fetch":
         lines = (line.strip() for line in URLS.read_text().splitlines())
