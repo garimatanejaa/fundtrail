@@ -32,9 +32,9 @@ under System Settings → Privacy & Security.
 
 ### First launch
 
-The app sets itself up once and shows each step. It needs an internet connection and several
-gigabytes of free disk space, and takes several minutes: it downloads Python and libraries (over
-1 GB installed), a search model (about 500 MB) and the circulars, then reads every clause. If a
+The app sets itself up once and shows each step. It needs an internet connection and about 3 GB
+of disk space. On an Apple Silicon Mac it took about 10 minutes: 2 for Python and libraries, 1 for
+the search model and circulars, and 7 to read every clause. Later launches take a few seconds. If a
 step fails, press **Retry**; finished steps are kept.
 
 ## Using the app
