@@ -1,6 +1,6 @@
 from datetime import date
 
-from fundtrail.rules.infrastructure.postgres import SearchHit
+from fundtrail.rules.infrastructure.store import SearchHit
 
 
 def search(question: str, as_of: date, k: int, store, embedder, dated: bool = True) -> list[SearchHit]:

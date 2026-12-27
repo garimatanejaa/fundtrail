@@ -1,12 +1,11 @@
 import argparse
 import getpass
-import os
 from datetime import date
 from pathlib import Path
 
 from fundtrail.agent.llm import chat_model, load_env
 from fundtrail.agent.rules_agent import ask
-from fundtrail.config import DATABASE_URL, RELATIONS
+from fundtrail.config import RELATIONS, database
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
 from fundtrail.rules.application.propose import propose, unreplaced, write_proposals
@@ -16,7 +15,7 @@ from fundtrail.rules.domain.clause import Circular
 from fundtrail.rules.infrastructure.dataset import download, load_corpus, load_lineage
 from fundtrail.rules.infrastructure.embeddings import NomicEmbedder
 from fundtrail.rules.infrastructure.pdf import extract_text
-from fundtrail.rules.infrastructure.postgres import ClauseStore
+from fundtrail.rules.infrastructure.store import ClauseStore
 from fundtrail.rules.infrastructure.sebi import fetch
 
 MANIFEST = Path("data/manifest.csv")
@@ -82,7 +81,7 @@ def main() -> None:
         from fundtrail.research import command
         from fundtrail.research.infrastructure.cache import Cache
 
-        cache = Cache(os.environ.get("DATABASE_URL", DATABASE_URL))
+        cache = Cache(database())
         if args.what == "rank":
             command.show_ranking(cache, args.by, args.years, args.top, args.category, args.index,
                                  args.tickers)
@@ -109,7 +108,7 @@ def main() -> None:
 
     model = chat_model(load_env()) if args.command == "ask" else None
 
-    store = ClauseStore(os.environ.get("DATABASE_URL", DATABASE_URL))
+    store = ClauseStore(database())
     store.create_schema()
     embedder = NomicEmbedder()
 
@@ -168,7 +167,7 @@ def serve(store: ClauseStore, embedder: NomicEmbedder) -> None:
     relations, _ = load_relations(RELATIONS)
     embedder.embed_query("warm up")  # load once, before requests arrive together
     # Local only: there is no login and no rate limit.
-    research_cache = Cache(os.environ.get("DATABASE_URL", DATABASE_URL))
+    research_cache = Cache(database())
     uvicorn.run(create_app(store, embedder, relations, model, research_cache),
                 host="127.0.0.1", port=8000)
 

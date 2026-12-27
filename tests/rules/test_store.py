@@ -1,26 +1,17 @@
+import threading
 from datetime import date
 
-import psycopg
 import pytest
 
 from fundtrail.rules.domain.clause import Circular, Clause
-from fundtrail.rules.infrastructure.postgres import ClauseStore
-
-pytestmark = pytest.mark.integration
-
-SERVER = "postgresql://postgres:postgres@localhost:5433"
+from fundtrail.rules.infrastructure.store import ClauseStore
 
 
 @pytest.fixture
-def store():
-    with psycopg.connect(f"{SERVER}/postgres", autocommit=True) as admin:
-        admin.execute("drop database if exists fundtrail_test with (force)")
-        admin.execute("create database fundtrail_test")
-    store = ClauseStore(f"{SERVER}/fundtrail_test")
+def store(tmp_path):
+    store = ClauseStore(tmp_path / "t.db")
     store.create_schema()
-    yield store
-    with psycopg.connect(f"{SERVER}/postgres", autocommit=True) as admin:
-        admin.execute("drop database fundtrail_test with (force)")
+    return store
 
 
 def test_save_twice_then_search(store):
@@ -62,3 +53,17 @@ def test_equally_close_clauses_come_in_a_fixed_order(store):
 def test_reads_circular_details(store):
     store.save(Circular("C-1", "T", date(2024, 1, 1), "u"), [Clause("1", (), "a")], [[0.0] * 768])
     assert store.circulars(["C-1", "none"]) == {"C-1": ("T", date(2024, 1, 1), "u")}
+
+
+def test_second_writer_waits_instead_of_failing(tmp_path):
+    first, second = ClauseStore(tmp_path / "t.db"), ClauseStore(tmp_path / "t.db")
+    first.create_schema()
+    second.create_schema()
+    threads = [
+        threading.Thread(target=store.save, args=(
+            Circular(number, "T", date(2024, 1, 1), "u"), [Clause("1", (), "a")], [[1.0] + [0.0] * 767]))
+        for store, number in ((first, "C-1"), (second, "C-2"))
+    ]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert first.exists("C-1") and first.exists("C-2")

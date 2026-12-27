@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 
 from fundtrail.rules.domain.validity import Relation
-from fundtrail.rules.infrastructure.postgres import SearchHit
+from fundtrail.rules.infrastructure.store import SearchHit
 from fundtrail.web.api import create_app
 
 HIT = SearchHit("NEW", "1.7", "not more than 15 days", 0.9, True)

@@ -6,7 +6,7 @@ import pytest
 from fundtrail.rules.application.evaluate import (ClauseRef, GoldenItem, Report, evaluate,
                                              load_dataset_golden, load_golden)
 from fundtrail.rules.application.search import search
-from fundtrail.rules.infrastructure.postgres import SearchHit
+from fundtrail.rules.infrastructure.store import SearchHit
 
 A, B, OLD = ClauseRef("C-2", "1"), ClauseRef("C-2", "2"), ClauseRef("C-1", "1")
 DAY = date(2025, 1, 1)

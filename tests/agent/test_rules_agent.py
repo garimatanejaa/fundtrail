@@ -4,7 +4,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 
 from fundtrail.agent.rules_agent import ask
 from fundtrail.rules.domain.validity import Relation
-from fundtrail.rules.infrastructure.postgres import SearchHit
+from fundtrail.rules.infrastructure.store import SearchHit
 
 
 class ScriptedModel:

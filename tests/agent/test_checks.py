@@ -1,5 +1,5 @@
 from fundtrail.agent.checks import unsupported
-from fundtrail.rules.infrastructure.postgres import SearchHit
+from fundtrail.rules.infrastructure.store import SearchHit
 
 HITS = [SearchHit("SEBI/IMD/MC No.3/1/2012", "7.1", "not more than 25 % of the corpus", 1.0),
         SearchHit("C-2", "4", "a charge of 0.05 per cent", 1.0)]

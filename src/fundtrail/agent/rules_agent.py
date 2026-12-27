@@ -11,7 +11,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from fundtrail.agent.checks import unsupported
 from fundtrail.rules.application.relations import replaced_by
 from fundtrail.rules.domain.validity import Relation
-from fundtrail.rules.infrastructure.postgres import SearchHit
+from fundtrail.rules.infrastructure.store import SearchHit
 
 SYSTEM = """You answer questions about SEBI rules for Indian mutual funds.
 

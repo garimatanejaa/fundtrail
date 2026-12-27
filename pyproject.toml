@@ -13,10 +13,9 @@ dependencies = [
     "httpx>=0.29.0",
     "langchain-openai>=1.8.11",
     "langgraph>=1.3.6",
+    "numpy>=2.5.5",
     "openpyxl>=3.1.5",
     "pandas>=3.1.2",
-    "pgvector>=0.5.1",
-    "psycopg[binary]>=3.3.11",
     "pyarrow>=27.0.0",
     "pypdf>=7.4.2",
     "pyyaml>=6.0.5",
@@ -38,4 +37,4 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-markers = ["integration: needs Postgres", "model: loads the embedding model"]
+markers = ["integration: needs the network", "model: loads the embedding model"]
