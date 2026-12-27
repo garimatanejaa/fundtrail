@@ -80,9 +80,13 @@ def main() -> None:
             items = load_golden(GOLDEN)
         else:
             items = load_dataset_golden(DATASET_DIR / "golden_v7.parquet", store.exists)
-        report = evaluate(items, lambda q, d, k: search(q, d, k, store, embedder), store.exists)
-        print(f"questions {len(items)}  hit@10 {report.hit_rate:.2f}  MRR {report.mrr:.2f}"
-              f"  superseded-top1 {report.superseded_top1:.2f}")
+        for mode, dated in (("plain", False), ("dated", True)):
+            report = evaluate(
+                items, lambda q, d, k: search(q, d, k, store, embedder, dated=dated), store.exists
+            )
+            print(f"{mode}  questions {len(items)}  hit@10 {report.hit_rate:.2f}  MRR {report.mrr:.2f}"
+                  f"  superseded-top1 {report.superseded_top1:.2f}"
+                  f"  superseded-in-top10 {report.superseded_any:.2f}")
 
 
 def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:

@@ -20,7 +20,7 @@ def test_metrics():
     items = [GoldenItem("q1", DAY, (A,), (OLD,)), GoldenItem("q2", DAY, (B,), ())]
     results = {"q1": [hit(OLD), hit(A)], "q2": [hit(A)]}
     report = evaluate(items, lambda q, d, k: results[q], lambda c, n: True)
-    assert report == Report(hit_rate=0.5, mrr=0.25, superseded_top1=0.5)
+    assert report == Report(hit_rate=0.5, mrr=0.25, superseded_top1=0.5, superseded_any=1.0)
 
 
 def test_unknown_golden_clause_stops_the_run():
@@ -80,3 +80,9 @@ def test_bad_golden_entry_is_rejected(tmp_path, correct):
     path.write_text(f"- question: which one\n  as_of: 2025-01-01\n  correct: {correct}\n")
     with pytest.raises(ValueError, match="which one"):
         load_golden(path)
+
+
+def test_superseded_any_counts_only_questions_that_list_one():
+    items = [GoldenItem("q1", DAY, (A,), (OLD,)), GoldenItem("q2", DAY, (B,), ())]
+    report = evaluate(items, lambda q, d, k: [hit(A), hit(OLD)], lambda c, n: True)
+    assert report.superseded_any == 1.0

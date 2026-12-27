@@ -30,6 +30,7 @@ class Report:
     hit_rate: float
     mrr: float
     superseded_top1: float
+    superseded_any: float  # of questions that list one, share with any in the top k
 
 
 def evaluate(items: list[GoldenItem], search_fn, exists, k: int = 10) -> Report:
@@ -40,7 +41,7 @@ def evaluate(items: list[GoldenItem], search_fn, exists, k: int = 10) -> Report:
             if not exists(ref.circular_number, ref.clause_no):
                 raise ValueError(f"not in the database: {ref.circular_number} {ref.clause_no}")
 
-    hits = reciprocal = superseded = 0.0
+    hits = reciprocal = superseded = listed = found = 0.0
     for item in items:
         results = search_fn(item.question, item.as_of, k)
         rank = next((i for i, h in enumerate(results, start=1)
@@ -50,8 +51,12 @@ def evaluate(items: list[GoldenItem], search_fn, exists, k: int = 10) -> Report:
             reciprocal += 1 / rank
         if results and any(r.matches(results[0]) for r in item.superseded):
             superseded += 1
+        if item.superseded:
+            listed += 1
+            found += any(r.matches(h) for h in results for r in item.superseded)
     total = len(items)
-    return Report(hits / total, reciprocal / total, superseded / total)
+    return Report(hits / total, reciprocal / total, superseded / total,
+                  found / listed if listed else 0.0)
 
 
 def load_golden(path: Path) -> list[GoldenItem]:
