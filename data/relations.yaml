@@ -1,4 +1,59 @@
 # Which rules replace which. Only entries with checked: true count.
 # See data/relations.proposed.yaml for candidates.
 reviewed: []
-relations: []
+relations:
+- source: CIR/IMD/DF/14/2013
+  kind: replaces
+  target: SEBI/IMD/MC No.3/10554/2012
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: CIR/IMD/DF/18/2014
+  kind: replaces
+  target: CIR/IMD/DF/14/2013
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: SEBI/HO/IMD/DF3/CIR/P/2016/84
+  kind: replaces
+  target: CIR/IMD/DF/18/2014
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: SEBI/HO/IMD/DF5/CIR/P/2018/109
+  kind: replaces
+  target: SEBI/HO/IMD/DF3/CIR/P/2016/84
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: SEBI/HO/IMD/DF2/CIR/P/2020/156
+  kind: replaces
+  target: SEBI/HO/IMD/DF5/CIR/P/2018/109
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/74
+  kind: replaces
+  target: SEBI/HO/IMD/DF2/CIR/P/2020/156
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2024/90
+  kind: replaces
+  target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2023/74
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: HO/24/13/11(1)2026-IMD-POD-1/I/7602/2026
+  kind: replaces
+  target: SEBI/HO/IMD/IMD-PoD-1/P/CIR/2024/90
+  clauses: []
+  evidence: newer master circular says it supersedes, replaces or rescinds the older one
+  checked: true
+- source: HO/24/13/11(1)2026-IMD-POD-1/I/7602/2026
+  kind: starts
+  target: HO/24/13/11(1)2026-IMD-POD-1/I/7602/2026
+  clauses: []
+  date: 2026-04-01
+  evidence: This Master Circular shall come into force with effect from April 01, 2026
+  checked: true

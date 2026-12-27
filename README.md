@@ -1,8 +1,9 @@
 # FundTrail
 
 A research assistant for Indian mutual funds and stocks. The first part, here, searches
-SEBI mutual fund circulars clause by clause. Answering "as of a date" comes next: today the search
-ignores the date and can return superseded rules.
+SEBI mutual fund circulars clause by clause and returns rules in force on a given date.
+Replacement history is only as complete as `data/relations.yaml`; other results say
+"history not checked".
 
 Research only, not financial advice.
 
@@ -14,7 +15,8 @@ Needs uv and Docker.
 docker compose up -d db
 uv sync
 uv run fundtrail ingest        # downloads the dataset and the embedding model on first run
-uv run fundtrail search "maximum NFO period for an open ended scheme"
+uv run fundtrail search "maximum NFO period for an open ended scheme" --as-of 2021-06-01
+uv run fundtrail relations apply    # after editing data/relations.yaml
 uv run fundtrail evaluate --set dataset   # or --set own (evals/golden.yaml)
 ```
 
@@ -44,3 +46,17 @@ Measured 2026-12-27 on 99 circulars (18,612 clauses).
 
 The last column counts only circulars a question explicitly marks as not to be cited, which few
 dataset questions do. It does not show how often search returns an old rule.
+
+## Date-aware search
+
+Measured 2026-12-27 with 9 reviewed relations (master circular replacements and one start date).
+
+| Question set | Search | hit@10 | MRR | Superseded clause in top 10 |
+|---|---|---|---|---|
+| Own, clause level (30) | plain | 0.67 | 0.37 | 0.87 |
+| Own, clause level (30) | date-aware | 0.87 | 0.62 | 0.22 |
+| Dataset, circular level (51) | plain | 0.80 | 0.51 | 0.60 |
+| Dataset, circular level (51) | date-aware | 0.71 | 0.57 | 0.20 |
+
+The relations were chosen after the own questions were written, so read the own-set gain with care.
+A held-out set is still to be written. The 2010 master circular is not yet marked as replaced.
