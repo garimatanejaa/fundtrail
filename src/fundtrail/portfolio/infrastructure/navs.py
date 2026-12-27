@@ -16,6 +16,9 @@ def scheme_names() -> dict[str, str]:
     return {str(s["schemeCode"]): s["schemeName"] for s in _get(URL)}
 
 
-def nav_history(code: str) -> dict:
-    return {datetime.strptime(row["date"], "%d-%m-%Y").date(): float(row["nav"])
-            for row in _get(f"{URL}/{int(code)}")["data"]}
+def scheme_info(code: str) -> tuple[str, dict]:
+    """The scheme's category and its price on every date."""
+    body = _get(f"{URL}/{int(code)}")
+    prices = {datetime.strptime(row["date"], "%d-%m-%Y").date(): float(row["nav"])
+              for row in body["data"]}
+    return body["meta"].get("scheme_category") or "", prices

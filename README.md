@@ -63,14 +63,23 @@ machine only: there is no login or rate limit, so do not expose it to the intern
 ## Statement X-ray
 
 ```bash
-uv run fundtrail xray path/to/statement.pdf      # add --no-fees to stay fully offline
+uv run fundtrail xray path/to/statement.pdf --slab 30   # --offline skips fees and tax
+uv run fundtrail overlap fund-a.xlsx fund-b.xlsx
 ```
 
 Needs a detailed CAMS or KFintech consolidated account statement, from your first investment.
 It prints each fund's value and yearly return, and what the Direct plan would be worth for the
 same money. The statement is read on your machine and nothing is stored; name, PAN, email, address
-and folio numbers are dropped. To compare fees it asks mfapi.in for prices by scheme code, so
-that site can see which funds were looked up. Keep statements out of this repository.
+and folio numbers are dropped. For fees and tax it asks mfapi.in for prices and categories by
+scheme code, so that site can see which funds were looked up. Keep statements out of this repository.
+
+**Tax** is an estimate of selling everything today: oldest units first, rates checked on
+2026-12-27 for tax year 2026-27, for a resident individual. It leaves out surcharge, exit load and
+any other capital gains you have. Funds whose tax class depends on their holdings are left out
+unless you pass `--equity ISIN` or `--debt ISIN`.
+
+**Overlap** takes the monthly portfolio files fund houses publish (`.xlsx` with "ISIN" and
+"% to net assets" columns, or `.csv`). For a workbook with many funds, add `:sheet name`.
 
 ## Asking questions
 

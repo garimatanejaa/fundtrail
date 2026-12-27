@@ -1,12 +1,19 @@
-"""`fundtrail xray`: reads a statement, prints the report, stores nothing."""
+"""`fundtrail xray` and `fundtrail overlap`: print a report, store nothing."""
+from datetime import date
+from functools import cache
+from itertools import combinations
 from pathlib import Path
 
 import httpx
 from casparser.exceptions import IncorrectPasswordError
 
+from fundtrail.portfolio.application.tax import Estimate, estimate_tax
 from fundtrail.portfolio.application.xray import Report, xray
+from fundtrail.portfolio.domain import tax
+from fundtrail.portfolio.domain.overlap import overlap
 from fundtrail.portfolio.infrastructure.cas import read_statement
-from fundtrail.portfolio.infrastructure.navs import nav_history, scheme_names
+from fundtrail.portfolio.infrastructure.disclosure import read_portfolio
+from fundtrail.portfolio.infrastructure.navs import scheme_info, scheme_names
 
 
 def _percent(rate: float | None) -> str:
@@ -27,7 +34,53 @@ def show(report: Report) -> None:
           " Returns over less than a year can mislead. Facts only, not advice.")
 
 
-def run(path: Path, password: str, fees: bool) -> None:
+def show_tax(estimate: Estimate, slab: float | None, today: date) -> None:
+    gains = estimate.gains
+    total, loss = tax.total_tax(gains, slab)
+    print("\nIf everything that can be sold were sold today (estimate):")
+    for label, amount in (("equity, held over a year", gains.equity_long),
+                          ("equity, a year or less", gains.equity_short),
+                          ("other, long term", gains.other_long),
+                          ("taxed at your slab rate", gains.slab)):
+        if round(amount):
+            print(f"  gain, {label}: {amount:,.0f}")
+    print(f"  tax about {total:,.0f}" + (f"   loss left over {loss:,.0f}" if round(loss) else ""))
+    if gains.slab > 0 and slab is None:
+        print("  the slab-rate gain is NOT in that tax figure; add --slab 30 (your rate)")
+    for note in estimate.notes:
+        print(f"  {note}")
+    print("  Assumes a resident individual with no other capital gains this year. Leaves out"
+          " surcharge and exit load. Includes 4% cess.")
+    if today > tax.RULES_VALID_UNTIL:
+        print(f"  WARNING: rates were checked only up to {tax.RULES_VALID_UNTIL}.")
+
+
+def run_overlap(files: list[str]) -> None:
+    if len(files) < 2:
+        raise SystemExit("give at least two portfolio files")
+    names: dict[str, str] = {}
+    funds = []
+    for given in files:
+        path, sheet = Path(given), None
+        if not path.is_file() and ":" in given:
+            head, sheet = given.rsplit(":", 1)
+            path = Path(head)
+        if not path.is_file():
+            raise SystemExit(f"no file at {path}")
+        try:
+            funds.append((sheet or path.stem, read_portfolio(path, sheet, names)))
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
+    for (first, a), (second, b) in combinations(funds, 2):
+        total, common = overlap(a, b)
+        print(f"\n{first}\n{second}\n  overlap {total:.1f}% ({len(common)} holdings in common)")
+        for isin, weight in common[:10]:
+            print(f"    {weight:5.1f}%  {names.get(isin, isin)}")
+    print("\nOverlap is the weight two funds share, holding by holding, on the files' own dates.")
+
+
+def run(path: Path, password: str, offline: bool, slab: float | None = None,
+        equity: set[str] = frozenset(), debt: set[str] = frozenset()) -> None:
     if not path.is_file():
         raise SystemExit(f"no file at {path}")
     try:
@@ -44,10 +97,18 @@ def run(path: Path, password: str, fees: bool) -> None:
     if doubtful:
         print(f"WARNING: {doubtful} rows may be misread; check the figures against the statement.")
 
-    report = None
-    if fees:
-        try:
-            report = xray(holdings, scheme_names(), nav_history)
-        except (httpx.HTTPError, KeyError, ValueError):
-            print("fees not compared: could not get fund prices from mfapi.in")
-    show(report or xray(holdings, None, None))
+    if offline:
+        show(xray(holdings, None, None))
+        print("\noffline: fee comparison and tax estimate need prices from mfapi.in")
+        return
+    info_for = cache(scheme_info)
+    try:
+        report = xray(holdings, scheme_names(), lambda code: info_for(code)[1])
+    except (httpx.HTTPError, KeyError, ValueError):
+        print("fees not compared: could not get fund prices from mfapi.in")
+        report = xray(holdings, None, None)
+    show(report)
+    try:
+        show_tax(estimate_tax(holdings, info_for, date.today(), equity, debt), slab, date.today())
+    except (httpx.HTTPError, KeyError, ValueError):
+        print("\ntax not estimated: could not get fund details from mfapi.in")

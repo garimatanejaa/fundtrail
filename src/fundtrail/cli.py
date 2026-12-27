@@ -53,13 +53,25 @@ def main() -> None:
     relations.add_argument("action", choices=["apply", "propose"])
     statement = commands.add_parser("xray", help="analyse your statement, on this machine only")
     statement.add_argument("file", type=Path)
-    statement.add_argument("--no-fees", action="store_true", help="use no network at all")
+    statement.add_argument("--offline", action="store_true", help="use no network; skips fees and tax")
+    statement.add_argument("--slab", type=float, help="your income tax slab, in percent")
+    for kind in ("equity", "debt"):
+        statement.add_argument(f"--{kind}", action="append", default=[], metavar="ISIN",
+                               help=f"treat this fund as {kind} for tax")
+    shared = commands.add_parser("overlap", help="compare fund portfolio files")
+    shared.add_argument("files", nargs="+", help="monthly portfolio .xlsx or .csv, optionally file:sheet")
     args = parser.parse_args()
 
+    if args.command == "overlap":
+        from fundtrail.portfolio import command
+
+        command.run_overlap(args.files)
+        return
     if args.command == "xray":
         from fundtrail.portfolio import command
 
-        command.run(args.file, getpass.getpass("Statement password: "), fees=not args.no_fees)
+        command.run(args.file, getpass.getpass("Statement password: "), args.offline, args.slab,
+                    set(args.equity), set(args.debt))
         return
 
     if args.command == "fetch":
