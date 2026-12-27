@@ -57,3 +57,8 @@ def test_equally_close_clauses_come_in_a_fixed_order(store):
     for number in ("C-2", "C-1"):
         store.save(Circular(number, "T", date(2024, 1, 1), "u"), [Clause("1", (), "a")], [vector])
     assert [h.circular_number for h in store.search(vector, 10)] == ["C-1", "C-2"]
+
+
+def test_reads_circular_details(store):
+    store.save(Circular("C-1", "T", date(2024, 1, 1), "u"), [Clause("1", (), "a")], [[0.0] * 768])
+    assert store.circulars(["C-1", "none"]) == {"C-1": ("T", date(2024, 1, 1), "u")}

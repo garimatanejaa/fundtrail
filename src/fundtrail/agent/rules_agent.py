@@ -9,6 +9,7 @@ from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from fundtrail.agent.checks import unsupported
+from fundtrail.rules.application.relations import replaced_by
 from fundtrail.rules.domain.validity import Relation
 from fundtrail.rules.infrastructure.postgres import SearchHit
 
@@ -33,8 +34,7 @@ class Answer:
 
 
 def _describe(hit: SearchHit, relations: list[Relation]) -> str:
-    replaced = [r.target for r in relations
-                if r.checked and r.kind == "replaces" and r.source == hit.circular_number]
+    replaced = replaced_by(relations, hit.circular_number)
     lines = [f"[{hit.circular_number} | clause {hit.clause_no}]"
              + ("" if hit.checked else " (history not checked)")]
     if replaced:

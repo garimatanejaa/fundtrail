@@ -82,6 +82,13 @@ class ClauseStore:
             ).fetchall()
         return [SearchHit(*row) for row in rows]
 
+    def circulars(self, numbers: list[str]) -> dict[str, tuple[str, date, str]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "select number, title, issued_on, url from circulars where number = any(%s)", (numbers,)
+            ).fetchall()
+        return {number: (title, issued_on, url) for number, title, issued_on, url in rows}
+
     def clause_keys(self) -> list[tuple[str, str, date]]:
         """Every clause with its circular's issue date."""
         with self._connect() as conn:

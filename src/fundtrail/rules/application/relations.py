@@ -56,3 +56,9 @@ def _check(relations, reviewed, keys, issued) -> None:
         for clause in r.clauses:
             if not any(n == r.target and covers((clause,), k) for n, k, _ in keys):
                 raise ValueError(f"{r.target} has no clause {clause}")
+
+
+def replaced_by(relations, circular_number: str) -> list[str]:
+    """Circulars this one replaced, counting only relations a person checked."""
+    return [r.target for r in relations
+            if r.checked and r.kind == "replaces" and r.source == circular_number]

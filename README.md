@@ -48,6 +48,18 @@ Measured 2026-12-27 on 99 circulars (18,612 clauses).
 The last column counts only circulars a question explicitly marks as not to be cited, which few
 dataset questions do. It does not show how often search returns an old rule.
 
+## Web page
+
+In two terminals:
+
+```bash
+uv run fundtrail serve
+uv run streamlit run src/fundtrail/web/app.py --server.address localhost
+```
+
+Open http://localhost:8501. Search needs no model key; the Ask button does. It runs on your
+machine only: there is no login or rate limit, so do not expose it to the internet.
+
 ## Asking questions
 
 `ask` sends your question and the retrieved clauses to a model. Set one up in a `.env` file.

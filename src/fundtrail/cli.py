@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fundtrail.agent.llm import chat_model, load_env
 from fundtrail.agent.rules_agent import ask
+from fundtrail.config import DATABASE_URL, RELATIONS
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
 from fundtrail.rules.application.propose import propose, unreplaced, write_proposals
@@ -17,13 +18,11 @@ from fundtrail.rules.infrastructure.pdf import extract_text
 from fundtrail.rules.infrastructure.postgres import ClauseStore
 from fundtrail.rules.infrastructure.sebi import fetch
 
-DATABASE_URL = "postgresql://postgres:postgres@localhost:5433/fundtrail"
 MANIFEST = Path("data/manifest.csv")
 PDF_DIR = Path("data/pdfs")
 DATASET_DIR = Path("data/dataset")
 URLS = Path("data/urls.txt")
 GOLDEN = Path("evals/golden.yaml")
-RELATIONS = Path("data/relations.yaml")
 PROPOSED = Path("data/relations.proposed.yaml")
 
 
@@ -48,6 +47,7 @@ def main() -> None:
     chat.add_argument("--as-of", type=date.fromisoformat, help="default: today, or a date in the question")
     score = commands.add_parser("evaluate", help="measure retrieval on a golden set")
     score.add_argument("--set", choices=["own", "dataset"], default="own")
+    commands.add_parser("serve", help="run the web API on this machine")
     relations = commands.add_parser("relations", help="rule replacement history")
     relations.add_argument("action", choices=["apply", "propose"])
     args = parser.parse_args()
@@ -87,6 +87,8 @@ def main() -> None:
             note = "" if hit.checked else "  (history not checked)"
             print(f"{hit.score:.3f}  {hit.circular_number}  clause {hit.clause_no}{note}")
             print(f"       {' '.join(hit.text.split())[:200]}")
+    elif args.command == "serve":
+        serve(store, embedder)
     elif args.command == "ask":
         answer_question(model, args.question, args.as_of, store, embedder)
     elif args.command == "evaluate":
@@ -101,6 +103,22 @@ def main() -> None:
             print(f"{mode}  questions {len(items)}  hit@10 {report.hit_rate:.2f}  MRR {report.mrr:.2f}"
                   f"  superseded-top1 {report.superseded_top1:.2f}"
                   f"  superseded-in-top10 {report.superseded_any:.2f}")
+
+
+def serve(store: ClauseStore, embedder: NomicEmbedder) -> None:
+    import uvicorn
+
+    from fundtrail.web.api import create_app
+
+    try:
+        model = chat_model(load_env())
+    except SystemExit as reason:
+        model = None
+        print(f"Ask is off, search works: {reason}")
+    relations, _ = load_relations(RELATIONS)
+    embedder.embed_query("warm up")  # load once, before requests arrive together
+    # Local only: there is no login and no rate limit.
+    uvicorn.run(create_app(store, embedder, relations, model), host="127.0.0.1", port=8000)
 
 
 def answer_question(model, question, as_of, store, embedder) -> None:
