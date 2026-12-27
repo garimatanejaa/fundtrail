@@ -20,9 +20,12 @@ public enum Section: String, CaseIterable, Identifiable {
 
 public struct RootView: View {
     @State private var section: Section? = .rules
-    private let client = Client()
+    private let client: Client
 
-    public init(start: Section = .rules) { _section = State(initialValue: start) }
+    public init(client: Client = Client(), start: Section = .rules) {
+        self.client = client
+        _section = State(initialValue: start)
+    }
 
     public var body: some View {
         NavigationSplitView {

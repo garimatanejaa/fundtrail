@@ -2,12 +2,17 @@ import AppKit
 import FundTrailKit
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+    let backend = Backend(install: .bundled)
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Needed when run with `swift run`, which has no app bundle.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        backend.start()
     }
+
+    func applicationWillTerminate(_ notification: Notification) { backend.stop() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
@@ -16,6 +21,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
-        WindowGroup { RootView() }
+        Window("FundTrail", id: "main") { BackendView(backend: delegate.backend) }
     }
 }

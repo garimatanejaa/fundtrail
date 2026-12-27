@@ -6,7 +6,7 @@ public enum ApiError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .notRunning: "Cannot reach FundTrail. In the project folder run: uv run fundtrail serve"
+        case .notRunning: "FundTrail's backend stopped. Quit and open FundTrail again."
         case .message(let text): text
         }
     }
@@ -17,10 +17,13 @@ private struct Failure: Decodable { let detail: String }
 /// Talks to the API on this Mac, and nowhere else: statements and passwords go through here.
 public struct Client: Sendable {
     public typealias Transport = @Sendable (URLRequest) async throws -> (Data, Int)
-    private static let base = URL(string: "http://127.0.0.1:8000")!
+    private let base: URL
+    private let token: String?
     private let transport: Transport
 
-    public init(transport: @escaping Transport = Client.network) {
+    public init(port: Int = 8000, token: String? = nil, transport: @escaping Transport = Client.network) {
+        base = URL(string: "http://127.0.0.1:\(port)")!
+        self.token = token
         self.transport = transport
     }
 
@@ -51,7 +54,8 @@ public struct Client: Sendable {
     }
 
     private func send<T: Decodable>(_ path: String, body: Data?) async throws -> T {
-        var request = URLRequest(url: Self.base.appending(path: path), timeoutInterval: 300)
+        var request = URLRequest(url: base.appending(path: path), timeoutInterval: 300)
+        if let token { request.setValue(token, forHTTPHeaderField: "x-fundtrail-token") }
         if let body {
             request.httpMethod = "POST"
             request.httpBody = body

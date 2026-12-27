@@ -59,10 +59,10 @@ final class Box: @unchecked Sendable {
     }
 }
 
-@Test func aRefusedConnectionSaysHowToStartTheApi() async {
+@Test func aRefusedConnectionSaysToReopenTheApp() async {
     let offline = Client { _ in throw URLError(.cannotConnectToHost) }
     await #expect(throws: ApiError.notRunning) { _ = try await offline.health() }
-    #expect(ApiError.notRunning.errorDescription?.contains("uv run fundtrail serve") == true)
+    #expect(ApiError.notRunning.errorDescription?.contains("Quit and open FundTrail again") == true)
 }
 
 @Test func percentagesReadWell() {
