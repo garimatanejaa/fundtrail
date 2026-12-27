@@ -75,7 +75,13 @@ def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
     download(DATASET_DIR)
     # Manifest entries come last, so they win over the dataset.
     circulars = load_corpus(DATASET_DIR / "corpus.parquet")
-    circulars += [(c, extract_text(PDF_DIR / name)) for c, name in read_manifest(MANIFEST)]
+    held = {c.number for c, _ in circulars}
+    for circular, name in read_manifest(MANIFEST):
+        if not (PDF_DIR / name).exists():
+            raise SystemExit(f"{circular.number}: missing {PDF_DIR / name}; run fetch or add it again")
+        if circular.number in held:
+            print(f"note: {circular.number} from {MANIFEST} replaces the dataset text")
+        circulars.append((circular, extract_text(PDF_DIR / name)))
     for position, (circular, text) in enumerate(circulars, start=1):
         count = ingest_circular(circular, text, store, embedder)
         print(f"[{position}/{len(circulars)}] {circular.number}: {count} clauses", flush=True)

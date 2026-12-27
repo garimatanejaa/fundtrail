@@ -3,7 +3,19 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 
-CLAUSE_START = re.compile(r'^\s{0,8}(\d{1,2}\.(?:\d{1,3}\.?)*)\s+(?=[A-Z("\u201c])')
+CLAUSE_START = re.compile(
+    r"""^\s{0,8}(?:
+        (\d{1,2})\.\s+(?=[A-Z("\u201c])                 # 5. Title
+      | (\d{1,2}(?:\.\d{1,3})+)(?:
+            \.?\s+(?:\d{1,3}\s?)?(?=[A-Z("\u201c])        # 5.1 Title, with or without a footnote number
+          | \.?(?=[A-Z][a-z])                             # 5.1Title
+          | \.\s+(?=[a-z])                                 # 5.1. title
+        )
+    )""",
+    re.VERBOSE,
+)
+# Contents-page entries: dot leaders and a page number.
+CONTENTS_LINE = re.compile(r"(?:\.{4,}|\u2026{2,})\s*\d{1,4}\s*$")
 PAGE_NOISE = re.compile(r"^\s*(?:\d+|Page\s+\d+\s+of\s+\d+)\s*$", re.IGNORECASE)
 MAX_CHARS = 6000
 
@@ -26,11 +38,11 @@ class Clause:
 def split_clauses(text: str) -> list[Clause]:
     blocks: list[tuple[str, str, list[str]]] = []  # number, heading, lines
     for line in text.splitlines():
-        if PAGE_NOISE.match(line):
+        if PAGE_NOISE.match(line) or CONTENTS_LINE.search(line):
             continue
         start = CLAUSE_START.match(line)
         if start:
-            number = start.group(1).rstrip(".")
+            number = start.group(1) or start.group(2)
             blocks.append((number, line[start.end():].strip(), [line]))
         elif blocks:
             blocks[-1][2].append(line)

@@ -69,3 +69,13 @@ def test_search_embeds_the_question_and_asks_the_store():
             return [(embedding, k)]
 
     assert search("abc", DAY, 5, Store(), Embedder()) == [([3.0], 5)]
+
+
+@pytest.mark.parametrize("correct", [
+    "[]", "[{circular: C-2}]", "[{circular: C-2, clause: 1.10}]",
+])
+def test_bad_golden_entry_is_rejected(tmp_path, correct):
+    path = tmp_path / "g.yaml"
+    path.write_text(f"- question: which one\n  as_of: 2025-01-01\n  correct: {correct}\n")
+    with pytest.raises(ValueError, match="which one"):
+        load_golden(path)

@@ -110,7 +110,7 @@ Rules, Portfolio and Research have `domain`, `application` and `infrastructure` 
 
 ### Evaluation
 
-- A hand-written golden set of dated questions, each with the correct clause.
+- A hand-verified golden set of dated questions, each with the correct clause.
 - Baseline: plain vector search. Compare with date-aware search on hit rate, MRR and the share of answers that cite a superseded clause.
 - X-ray maths: unit tests against hand-calculated cases.
 - Answer checks: every percentage traces to a tool result, every citation was actually retrieved.

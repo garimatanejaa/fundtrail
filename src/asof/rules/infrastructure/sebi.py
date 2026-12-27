@@ -46,7 +46,7 @@ def http_get(url: str) -> bytes:
 
 def fetch(urls: list[str], manifest: Path, pdf_dir: Path, get=http_get, delay: float = 2.0) -> int:
     entries = read_manifest(manifest)
-    known = {circular.url for circular, _ in entries}
+    known = {c.url for c, name in entries if (pdf_dir / name).exists()}
     downloaded = 0
 
     def polite_get(url: str) -> bytes:
@@ -59,6 +59,8 @@ def fetch(urls: list[str], manifest: Path, pdf_dir: Path, get=http_get, delay: f
         if url in known:
             continue
         page = parse_circular_page(polite_get(url).decode("utf-8", "replace"), url)
+        if any(c.number == page.circular_number and c.url != url for c, _ in entries):
+            raise ValueError(f"{page.circular_number} is already in {manifest}; remove that line to replace it")
         content = polite_get(page.pdf_url)
         if not content.startswith(b"%PDF"):
             raise ValueError(f"{page.pdf_url}: download is not a PDF")

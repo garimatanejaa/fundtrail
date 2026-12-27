@@ -55,17 +55,21 @@ def evaluate(items: list[GoldenItem], search_fn, exists, k: int = 10) -> Report:
 
 
 def load_golden(path: Path) -> list[GoldenItem]:
-    def refs(entries):
-        return tuple(
-            ClauseRef(e["circular"], None if e.get("clause") is None else str(e["clause"]))
-            for e in entries or []
-        )
+    def refs(entries, question):
+        for entry in entries or []:
+            if not isinstance(entry.get("clause"), str):
+                raise ValueError(f"{question!r}: every clause must be a quoted string, such as \"1.10\"")
+        return tuple(ClauseRef(e["circular"], e["clause"]) for e in entries or [])
 
-    return [
-        GoldenItem(row["question"], date.fromisoformat(str(row["as_of"])),
-                   refs(row["correct"]), refs(row.get("superseded")))
-        for row in yaml.safe_load(path.read_text(encoding="utf-8")) or []
-    ]
+    items = []
+    for row in yaml.safe_load(path.read_text(encoding="utf-8")) or []:
+        question = row["question"]
+        correct = refs(row.get("correct"), question)
+        if not correct:
+            raise ValueError(f"{question!r}: no correct clause given")
+        items.append(GoldenItem(question, date.fromisoformat(str(row["as_of"])), correct,
+                                refs(row.get("superseded"), question)))
+    return items
 
 
 def load_dataset_golden(path: Path, known: Callable[[str], bool]) -> list[GoldenItem]:

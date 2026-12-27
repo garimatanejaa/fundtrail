@@ -2,6 +2,8 @@ from datetime import date
 
 import pytest
 
+from asof.rules.application.ingest import read_manifest, write_manifest
+from asof.rules.domain.clause import Circular
 from asof.rules.infrastructure.sebi import fetch, parse_circular_page
 
 HTML = """<h1>Common Advertisement Code
@@ -41,3 +43,21 @@ def test_non_pdf_download_is_an_error(tmp_path):
 def test_other_hosts_are_rejected(tmp_path):
     with pytest.raises(ValueError, match="example.test"):
         fetch(["https://example.test/a.html"], tmp_path / "m.csv", tmp_path, delay=0)
+
+
+def test_number_already_in_manifest_is_not_overwritten(tmp_path):
+    manifest = tmp_path / "m.csv"
+    write_manifest(manifest, [(Circular("HO/38/14/(8)2026/I/28230/2026", "mine", date(2026, 1, 1), ""), "x.pdf")])
+    get = lambda u: b"%PDF-1.5" if u.endswith(".pdf") else HTML.encode()
+    with pytest.raises(ValueError, match="already"):
+        fetch([URL], manifest, tmp_path, get=get, delay=0)
+    assert read_manifest(manifest)[0][0].title == "mine"
+
+
+def test_listed_url_with_missing_pdf_is_downloaded_again(tmp_path):
+    get = lambda u: b"%PDF-1.5" if u.endswith(".pdf") else HTML.encode()
+    args = ([URL], tmp_path / "m.csv", tmp_path / "pdfs")
+    fetch(*args, get=get, delay=0)
+    for pdf in (tmp_path / "pdfs").iterdir():
+        pdf.unlink()
+    assert fetch(*args, get=get, delay=0) == 1
