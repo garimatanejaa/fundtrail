@@ -5,10 +5,11 @@ from pathlib import Path
 
 from fundtrail.rules.application.evaluate import evaluate, load_dataset_golden, load_golden
 from fundtrail.rules.application.ingest import add_pdf, ingest_circular, read_manifest
+from fundtrail.rules.application.propose import propose, write_proposals
 from fundtrail.rules.application.relations import apply_relations, load_relations
 from fundtrail.rules.application.search import search
 from fundtrail.rules.domain.clause import Circular
-from fundtrail.rules.infrastructure.dataset import download, load_corpus
+from fundtrail.rules.infrastructure.dataset import download, load_corpus, load_lineage
 from fundtrail.rules.infrastructure.embeddings import NomicEmbedder
 from fundtrail.rules.infrastructure.pdf import extract_text
 from fundtrail.rules.infrastructure.postgres import ClauseStore
@@ -21,6 +22,7 @@ DATASET_DIR = Path("data/dataset")
 URLS = Path("data/urls.txt")
 GOLDEN = Path("evals/golden.yaml")
 RELATIONS = Path("data/relations.yaml")
+PROPOSED = Path("data/relations.proposed.yaml")
 
 
 def main() -> None:
@@ -42,7 +44,7 @@ def main() -> None:
     score = commands.add_parser("evaluate", help="measure retrieval on a golden set")
     score.add_argument("--set", choices=["own", "dataset"], default="own")
     relations = commands.add_parser("relations", help="rule replacement history")
-    relations.add_argument("action", choices=["apply"])
+    relations.add_argument("action", choices=["apply", "propose"])
     args = parser.parse_args()
 
     if args.command == "fetch":
@@ -66,7 +68,10 @@ def main() -> None:
         finally:
             apply_dates(store)  # saving a circular resets its dates
     elif args.command == "relations":
-        apply_dates(store)
+        if args.action == "apply":
+            apply_dates(store)
+        else:
+            write_relation_proposals()
     elif args.command == "search":
         hits = search(args.question, args.as_of, args.k, store, embedder)
         if not hits:
@@ -108,3 +113,12 @@ def ingest(store: ClauseStore, embedder: NomicEmbedder) -> None:
 def apply_dates(store: ClauseStore) -> None:
     changed = apply_relations(store, *load_relations(RELATIONS))
     print(f"dates applied: {changed} clauses differ from their issue date")
+
+
+def write_relation_proposals() -> None:
+    download(DATASET_DIR)
+    circulars = load_corpus(DATASET_DIR / "corpus.parquet")
+    circulars += [(c, extract_text(PDF_DIR / name)) for c, name in read_manifest(MANIFEST)]
+    found = propose(circulars, load_lineage(DATASET_DIR / "lineage.parquet"))
+    write_proposals(found, PROPOSED)
+    print(f"{len(found)} candidates written to {PROPOSED}")

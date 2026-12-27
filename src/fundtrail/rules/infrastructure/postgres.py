@@ -77,7 +77,7 @@ class ClauseStore:
         with self._connect() as conn:
             rows = conn.execute(
                 "select circular_number, clause_no, text, 1 - (embedding <=> %(q)s), history_checked"
-                f" from clauses{in_force} order by embedding <=> %(q)s limit %(k)s",
+                f" from clauses{in_force} order by embedding <=> %(q)s, circular_number, clause_no limit %(k)s",
                 {"q": Vector(embedding), "k": k, "d": as_of},
             ).fetchall()
         return [SearchHit(*row) for row in rows]

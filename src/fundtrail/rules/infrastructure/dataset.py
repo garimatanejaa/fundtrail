@@ -41,3 +41,8 @@ def load_corpus(path: Path) -> list[tuple[Circular, str]]:
         )
         for row in frame[keep].itertuples()
     ]
+
+
+def load_lineage(path: Path) -> list[tuple[str, str, str]]:
+    frame = pd.read_parquet(path)
+    return list(zip(frame["source_circular"], frame["relation"], frame["target_circular"]))

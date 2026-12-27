@@ -2,7 +2,7 @@ from datetime import date
 
 import pandas as pd
 
-from fundtrail.rules.infrastructure.dataset import load_corpus
+from fundtrail.rules.infrastructure.dataset import load_corpus, load_lineage
 
 
 def test_keeps_only_mutual_fund_circulars(tmp_path):
@@ -23,3 +23,9 @@ def test_missing_link_and_subject_become_empty_text(tmp_path):
     frame.to_parquet(tmp_path / "c.parquet")
     circular, _ = load_corpus(tmp_path / "c.parquet")[0]
     assert (circular.url, circular.title) == ("", "")
+
+
+def test_reads_lineage_rows(tmp_path):
+    pd.DataFrame({"source_circular": ["B"], "relation": ["supersedes"],
+                  "target_circular": ["A"]}).to_parquet(tmp_path / "l.parquet")
+    assert load_lineage(tmp_path / "l.parquet") == [("B", "supersedes", "A")]

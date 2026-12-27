@@ -50,3 +50,10 @@ def test_search_only_returns_clauses_in_force(store):
     assert len(store.search(vectors[0], 10)) == 2
     assert [h.checked for h in store.search(vectors[0], 10)] == [True, False]
     assert store.clause_keys() == [("C-1", "1", date(2024, 1, 1)), ("C-1", "2", date(2024, 1, 1))]
+
+
+def test_equally_close_clauses_come_in_a_fixed_order(store):
+    vector = [1.0] + [0.0] * 767
+    for number in ("C-2", "C-1"):
+        store.save(Circular(number, "T", date(2024, 1, 1), "u"), [Clause("1", (), "a")], [vector])
+    assert [h.circular_number for h in store.search(vector, 10)] == ["C-1", "C-2"]
