@@ -1,0 +1,5 @@
+data/pdfs/
+data/dataset/
+.env
+.venv/
+__pycache__/
