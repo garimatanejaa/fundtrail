@@ -35,7 +35,7 @@ pinned to one revision. Its accuracy is unverified. Circular text originates fro
 
 ## Baseline: plain vector search
 
-Measured 2026-12-27 on 99 circulars (18,407 clauses).
+Measured 2026-12-27 on 99 circulars (18,612 clauses).
 
 | Question set | Questions | hit@10 | MRR | Superseded clause ranked first |
 |---|---|---|---|---|
