@@ -130,6 +130,11 @@ public struct Install: Sendable {
         Task { await setUpAndServe(this) }
     }
 
+    public func restart(with settings: ModelSettings) {
+        extraEnvironment = settings.environment
+        start()
+    }
+
     /// Closing the pipe is the signal to stop; the same happens by itself if the app dies.
     public func stop() {
         run += 1

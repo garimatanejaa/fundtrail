@@ -9,7 +9,7 @@ import SwiftUI
         // Needed when run with `swift run`, which has no app bundle.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
-        backend.start()
+        backend.restart(with: .load())
     }
 
     func applicationWillTerminate(_ notification: Notification) { backend.stop() }
@@ -22,5 +22,6 @@ import SwiftUI
 
     var body: some Scene {
         Window("FundTrail", id: "main") { BackendView(backend: delegate.backend) }
+        Settings { SettingsView(backend: delegate.backend) }
     }
 }

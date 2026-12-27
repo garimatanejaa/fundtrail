@@ -71,8 +71,8 @@ def create_app(store, embedder, relations, model=None, cache=None, token: str | 
     @app.post("/ask")
     def ask_question(body: Question):
         if model is None:
-            raise HTTPException(503, "No model is set up. Add one to .env (see README) and restart"
-                                     " the API. Search works without it.")
+            raise HTTPException(503, "No model is set up. Add one in Settings (or in .env on the command"
+                                     " line). Search works without it.")
         try:
             answer = ask(model, lambda q, d: search(q, d, 8, store, embedder), relations,
                          body.question, body.as_of or date.today(), fixed_date=body.as_of is not None)
